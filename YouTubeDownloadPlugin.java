@@ -6,14 +6,23 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import org.schabi.newpipe.extractor.Image;
+import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.NewPipe;
+import org.schabi.newpipe.extractor.ServiceList;
+import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.downloader.Downloader;
 import org.schabi.newpipe.extractor.downloader.Request;
 import org.schabi.newpipe.extractor.downloader.Response;
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException;
+import org.schabi.newpipe.extractor.search.SearchExtractor;
+import org.schabi.newpipe.extractor.search.SearchInfo;
 import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.DeliveryMethod;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
+import org.schabi.newpipe.extractor.stream.StreamInfoItem;
+
+import com.getcapacitor.JSArray;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -171,6 +180,68 @@ public class YouTubeDownloadPlugin extends Plugin {
                 }
             }
         }, "yt-download").start();
+    }
+
+    /** Busca no YouTube e retorna itens (titulo, url, canal, duracao, thumb). */
+    @PluginMethod
+    public void search(final PluginCall call) {
+        final String q = call.getString("query");
+        if (q == null || q.trim().isEmpty()) {
+            call.reject("Busca vazia");
+            return;
+        }
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ensureInit();
+
+                    StreamingService service = ServiceList.YouTube;
+                    SearchExtractor extractor = service.getSearchExtractor(q.trim());
+                    extractor.fetchPage();
+                    SearchInfo info = SearchInfo.getInfo(extractor);
+
+                    JSArray arr = new JSArray();
+                    List<InfoItem> items = info.getRelatedItems();
+                    if (items != null) {
+                        for (InfoItem it : items) {
+                            if (it == null || it.getUrl() == null) {
+                                continue;
+                            }
+                            JSObject o = new JSObject();
+                            o.put("title", it.getName());
+                            o.put("url", it.getUrl());
+                            o.put("kind", "other");
+                            try {
+                                List<Image> th = it.getThumbnails();
+                                if (th != null && !th.isEmpty()) {
+                                    Image img = th.get(th.size() - 1);
+                                    if (img != null) {
+                                        o.put("thumb", img.getUrl());
+                                    }
+                                }
+                            } catch (Exception ignored) { }
+                            if (it instanceof StreamInfoItem) {
+                                StreamInfoItem s = (StreamInfoItem) it;
+                                o.put("kind", "video");
+                                o.put("uploader", s.getUploaderName());
+                                o.put("duration", s.getDuration());
+                            }
+                            arr.put(o);
+                        }
+                    }
+
+                    JSObject ret = new JSObject();
+                    ret.put("items", arr);
+                    call.resolve(ret);
+                } catch (Exception e) {
+                    String msg = e.getMessage();
+                    call.reject("Erro na busca: "
+                            + (msg != null ? msg : e.getClass().getSimpleName()));
+                }
+            }
+        }, "yt-search").start();
     }
 
     /** Escolhe o melhor audio: progressivo, maior bitrate, prefere m4a sobre webm. */
