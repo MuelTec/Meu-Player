@@ -39,7 +39,7 @@ input[type=range]{flex:1;accent-color:var(--ac);margin:0}
 <div id="hdr"><button class="ib" id="bk" onclick="back()">←</button><h1 id="ttl">Reprodutor de música</h1><button class="ib" onclick="tsb()">🔍</button><button class="ib" onclick="tp()">＋</button></div>
 <div id="tabs"></div>
 <div id="sb"><input id="qi" type="text" placeholder="Buscar música ou artista" oninput="Q=this.value;R()"></div>
-<div class="pn" id="pn"><button class="btn" onclick="scanDev()">📱 Buscar músicas do aparelho</button><button class="btn g" onclick="f.click()">Escolher arquivos</button><input id="f" type="file" accept="audio/*" multiple hidden><input id="l" type="text" placeholder="Cole um link do YouTube"><button class="btn g" onclick="addYT()">Adicionar link</button></div>
+<div class="pn" id="pn"><button class="btn" onclick="scanDev()">📱 Buscar músicas do aparelho</button><button class="btn g" onclick="f.click()">Escolher arquivos</button><input id="f" type="file" accept="audio/*" multiple hidden><input id="l" type="text" placeholder="Cole um link do YouTube"><button class="btn g" onclick="addYT()">Adicionar link</button><button class="btn" id="dyb" onclick="dlYT()">⬇ Baixar do YouTube</button><div id="dls" style="display:none;color:var(--ac);font-size:14px;text-align:center;padding-top:4px"></div></div>
 <div id="yt"></div>
 <div id="main"></div>
 <div id="mini" onclick="openFP()"><div class="mi"><div class="n"><b id="mt"></b><small id="ms"></small></div><button class="ib" id="mp" onclick="event.stopPropagation();pp()">▶</button></div><div class="pr"><span id="mc">0:00</span><div class="bar"><i id="bp"></i></div><span id="md">0:00</span></div></div>
@@ -58,7 +58,7 @@ var tr=[],cur=-1,pl=[],likes=[],plays={},recent=[],tab='songs',view={k:null},Q='
 var TABS=[['songs','Músicas'],['top','Mais tocadas'],['pl','Playlists'],['al','Álbuns'],['ar','Artistas'],['liked','Curtidas']];
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 try{var d=JSON.parse(localStorage.getItem('d2')||'{}');tr=d.yt||[];pl=d.pl||[];likes=d.likes||[];plays=d.plays||{};recent=d.recent||[]}catch(e){}
-function save(){try{localStorage.setItem('d2',JSON.stringify({yt:tr.filter(function(t){return t.yt||t.dev}),pl:pl,likes:likes,plays:plays,recent:recent}))}catch(e){}}
+function save(){try{localStorage.setItem('d2',JSON.stringify({yt:tr.filter(function(t){return t.yt||t.dev||t.dl}),pl:pl,likes:likes,plays:plays,recent:recent}))}catch(e){}}
 function fm(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function byId(id){for(var i=0;i<tr.length;i++)if(tr[i].id==id)return i;return -1}
 function uq(k){var m={};tr.forEach(function(t){if(t[k])m[t[k]]=1});return Object.keys(m).sort(function(a,b){return a.localeCompare(b)})}
@@ -85,6 +85,15 @@ function tsb(){var p=$('sb');p.style.display=p.style.display=='flex'?'none':'fle
 $('f').onchange=function(e){Array.from(e.target.files).forEach(function(f){tr.push({id:'f'+f.name+f.size,name:f.name.replace(/\.[^.]+$/,''),src:URL.createObjectURL(f)})});$('pn').style.display='none';R()};
 function addYT(){var m=$('l').value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);if(!m){alert('Link inválido');return}
 if(byId('y'+m[1])<0){var n=prompt('Nome da música (opcional)')||'';tr.push({id:'y'+m[1],name:n.trim()||'YouTube · '+m[1],yt:m[1]})}$('l').value='';$('pn').style.display='none';save();R()}
+function getP(){try{if(window.YouTubeDownload)return window.YouTubeDownload;var C=window.CapacitorCore||window.Capacitor;return C&&C.registerPlugin?C.registerPlugin('YouTubeDownload'):null}catch(e){return null}}
+function dlYT(){var m=$('l').value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);if(!m){alert('Link inválido');return}
+var v=m[1];if(byId('g'+v)>=0){alert('Essa música já está na biblioteca.');return}
+var P=getP();if(!P||!isNat()){alert('O download funciona só no app instalado.');return}
+var b=document.getElementById('dyb'),st=$('dls');b.disabled=true;st.style.display='block';st.textContent='Analisando o link…';
+P.download({url:'https://www.youtube.com/watch?v='+v}).then(function(r){
+tr.push({id:'g'+v,name:r.title||('YouTube · '+v),artist:r.uploader||'YouTube',album:'YouTube',dur:(r.duration||0)*1000,dl:1,path:r.path});
+save();$('l').value='';$('pn').style.display='none';st.style.display='none';R();
+var i=byId('g'+v);if(i>=0)play(i)}).catch(function(e){st.style.display='none';alert('Falha no download: '+((e&&e.message)||e))}).then(function(){b.disabled=false})}
 function newPl(){var n=prompt('Nome da playlist');if(!n||!n.trim())return;pl.push({name:n.trim(),ids:[]});save();R()}
 function menu(i){var inPl=typeof view.k=='number'||view.k=='liked';var o=prompt('1 - Adicionar a uma playlist\n2 - '+(inPl?'Remover desta lista':'Remover do app')+'\n3 - Excluir esta playlist\n(digite o número)');
 if(o=='1')addTo(i);else if(o=='2')rm(i);else if(o=='3'&&typeof view.k=='number'&&confirm('Excluir a playlist?')){pl.splice(view.k,1);save();back()}}
@@ -99,7 +108,7 @@ function ytCmd(f,a){var fr=document.querySelector('#yt iframe');if(fr&&fr.conten
 function play(i){cur=i;var t=tr[i];queue=vis.indexOf(i)>=0?vis.slice():dl('all');plays[t.id]=(plays[t.id]||0)+1;recent=[t.id].concat(recent.filter(function(x){return x!=t.id})).slice(0,12);save();ytEnd=false;
 if(t.yt){au.pause();ytOn=true;ytD=0;$('yt').style.display='block';$('yt').innerHTML='<iframe referrerpolicy="strict-origin-when-cross-origin" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/'+t.yt+'?autoplay=1&playsinline=1&enablejsapi=1"></iframe>';
 $('yt').firstChild.onload=function(){try{this.contentWindow.postMessage(JSON.stringify({event:'listening'}),'*')}catch(e){}ytCmd('addEventListener',['onStateChange'])}}
-else{$('yt').style.display='none';$('yt').innerHTML='';au.src=t.dev?fsrc(t.path):t.src;au.play()}R()}
+else{$('yt').style.display='none';$('yt').innerHTML='';au.src=(t.dev||t.dl)?fsrc(t.path):t.src;au.play()}R()}
 function isOn(){return cur>=0&&(tr[cur].yt?ytOn:!au.paused)}
 function pp(){if(cur<0){if(vis.length)play(vis[0]);return}if(tr[cur].yt){ytCmd(ytOn?'pauseVideo':'playVideo');ytOn=!ytOn;U()}else{au.paused?au.play():au.pause()}}
 function next(){var v=queue;if(!v.length)return;if(opt.sh){play(v[Math.floor(Math.random()*v.length)]);return}var k=v.indexOf(cur)+1;if(k>0&&k<v.length)play(v[k]);else if(opt.rp||k==0)play(v[0])}
@@ -127,4 +136,5 @@ if(i<0){tr.push({id:id,name:x.title||'Sem título',artist:ar,album:al,dur:x.dura
 tr=tr.filter(function(t){return !t.dev||set[t.id]});cur=cid?byId(cid):-1;save();$('pn').style.display='none';R();if(!silent)alert(n+' músicas adicionadas ('+all.length+' no aparelho)')}).catch(function(e){if(!silent)alert('Não foi possível ler as músicas: '+((e&&e.message)||e))})}
 $('wf').innerHTML=Array.from({length:48},function(){return '<i style="height:'+(6+Math.floor(Math.random()*42))+'px"></i>'}).join('');
 R();if(isNat())scanDev(true);
+try{var YP=getP();if(isNat()&&YP&&YP.addListener)YP.addListener('progress',function(s){var st=$('dls');if(st&&st.style.display!='none')st.textContent='Baixando… '+(s.percent||0)+'%'})}catch(e){}
 </script></body></html>
