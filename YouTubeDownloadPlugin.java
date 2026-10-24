@@ -169,6 +169,7 @@ public class YouTubeDownloadPlugin extends Plugin {
                     ret.put("duration", info.getDuration());
                     ret.put("path", out.getAbsolutePath());
                     ret.put("size", out.length());
+                    ret.put("thumb", bestThumb(info));
                     call.resolve(ret);
                 } catch (Exception e) {
                     if (out != null && out.exists() && out.length() == 0) {
@@ -242,6 +243,20 @@ public class YouTubeDownloadPlugin extends Plugin {
                 }
             }
         }, "yt-search").start();
+    }
+
+    /** Maior thumbnail disponivel do stream (ou string vazia). */
+    private static String bestThumb(StreamInfo info) {
+        try {
+            List<Image> th = info.getThumbnails();
+            if (th != null && !th.isEmpty()) {
+                Image img = th.get(th.size() - 1);
+                if (img != null && img.getUrl() != null && !img.getUrl().isEmpty()) {
+                    return img.getUrl();
+                }
+            }
+        } catch (Exception ignored) { }
+        return "";
     }
 
     /** Escolhe o melhor audio: progressivo, maior bitrate, prefere m4a sobre webm. */
