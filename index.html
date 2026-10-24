@@ -92,6 +92,15 @@ input[type=range]{flex:1;accent-color:var(--ac);margin:0}
 #wf{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:10px;overflow:hidden}#wf i{flex:1;background:var(--ac);opacity:.8;min-width:2px}
 .run #wf i{animation:wv .9s ease-in-out infinite alternate}#wf i:nth-child(3n){animation-delay:.25s}#wf i:nth-child(4n){animation-delay:.5s}
 @keyframes wv{from{transform:scaleY(.35);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+/* ===== Ícones SVG dos botões (no lugar dos emoji) ===== */
+#fp button svg,#mini button svg{display:block;pointer-events:none}
+#fp .ft .ib svg,#fp .in .ib svg{width:24px;height:24px}
+#fp .sd .ib svg{width:26px;height:26px}
+#fp .cc button{padding:8px;line-height:0}
+#fp .cc button svg{width:34px;height:34px}
+#fp .cc .pb{padding:11px}
+#fp .cc .pb svg{width:40px;height:40px}
+#mini button svg{width:22px;height:22px}
 </style></head><body>
 <div id="hdr"><button class="ib" id="bk" onclick="back()">←</button><h1 id="ttl">Reprodutor de música</h1><button class="ib" onclick="tsb()">🔍</button><button class="ib" onclick="tp()">＋</button></div>
 <div id="tabs"></div>
@@ -99,12 +108,12 @@ input[type=range]{flex:1;accent-color:var(--ac);margin:0}
 <div class="pn" id="pn"><button class="btn" onclick="scanDev()">📱 Buscar músicas do aparelho</button><button class="btn g" onclick="f.click()">Escolher arquivos</button><input id="f" type="file" accept="audio/*" multiple hidden><input id="l" type="text" placeholder="Cole um link do YouTube"><button class="btn g" onclick="addYT()">Adicionar link</button><button class="btn" id="dyb" onclick="dlYT()">⬇ Baixar do YouTube</button><input id="yq" type="text" placeholder="Buscar música no YouTube"><button class="btn" onclick="ytSearch()">🔍 Buscar no YouTube</button></div>
 <div id="yt"></div>
 <div id="main"></div>
-<div id="mini" onclick="openFP()"><div class="mi"><div class="n"><b id="mt"></b><small id="ms"></small></div><button class="ib" id="mp" onclick="event.stopPropagation();pp()">▶</button></div><div class="pr"><span id="mc">0:00</span><div class="bar"><i id="bp"></i></div><span id="md">0:00</span></div></div>
-<div id="fp"><div class="ft"><button class="ib" onclick="closeFP()">⌄</button><span id="cnt"></span><button class="ib" onclick="cycleSkin()" title="Trocar tema">🎨</button></div>
+<div id="mini" onclick="openFP()"><div class="mi"><div class="n"><b id="mt"></b><small id="ms"></small></div><button class="ib" id="mp" onclick="event.stopPropagation();pp()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.9v14.2a1 1 0 0 0 1.54.84l11.1-7.1a1 1 0 0 0 0-1.68L9.04 4.06A1 1 0 0 0 7.5 4.9z"/></svg></button></div><div class="pr"><span id="mc">0:00</span><div class="bar"><i id="bp"></i></div><span id="md">0:00</span></div></div>
+<div id="fp"><div class="ft"><button class="ib" onclick="closeFP()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button><span id="cnt"></span><button class="ib" onclick="cycleSkin()" title="Trocar tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4a8.6 8.6 0 1 0 0 17.2c1.3 0 2.3-1 2.3-2.3 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.2 1-2.2 2.2-2.2h1.6a4.7 4.7 0 0 0 4.7-4.7c0-2.9-3.4-5-9-5z"/><circle cx="7.2" cy="13.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="9.5" cy="8.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.2" cy="7.4" r="1.5" fill="currentColor" stroke="none"/></svg></button></div>
 <div id="art">♪</div>
-<div class="sd"><button class="ib" id="rp" onclick="tog('rp')">🔁</button><button class="ib" id="sh" onclick="tog('sh')">🔀</button></div>
-<div class="cc"><button onclick="prev()">⏪</button><button class="pb" id="pb" onclick="pp()">▶</button><button onclick="next()">⏩</button></div>
-<div class="in"><div style="min-width:0"><b id="ft2"></b><small id="fs"></small><small id="fa"></small></div><button class="ib" onclick="addTo(cur)">🎵</button></div>
+<div class="sd"><button class="ib" id="rp" onclick="tog('rp')" title="Repetir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button><button class="ib" id="sh" onclick="tog('sh')" title="Aleatório"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button></div>
+<div class="cc"><button onclick="prev()" title="Anterior"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4.6" y="5" width="2.6" height="14" rx="1.2"/><path d="M19 6.2v11.6L8.4 12z"/></svg></button><button class="pb" id="pb" onclick="pp()" title="Tocar/Pausar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.9v14.2a1 1 0 0 0 1.54.84l11.1-7.1a1 1 0 0 0 0-1.68L9.04 4.06A1 1 0 0 0 7.5 4.9z"/></svg></button><button onclick="next()" title="Próxima"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="16.8" y="5" width="2.6" height="14" rx="1.2"/><path d="M5 6.2v11.6L15.6 12z"/></svg></button></div>
+<div class="in"><div style="min-width:0"><b id="ft2"></b><small id="fs"></small><small id="fa"></small></div><button class="ib" onclick="addTo(cur)" title="Adicionar à playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div>
 <div id="hudline"><span>ID <b id="hsrc">—</b></span><span>TRK <b id="htrk">—</b></span><span>SR <b id="hst">—</b></span><span>BUF <b id="hmd">—</b></span></div>
 <div class="pr"><span id="c">0:00</span><input id="s" type="range" min="0" max="100" value="0"><span id="d">0:00</span></div>
 <div id="wf"></div></div>
@@ -113,6 +122,8 @@ input[type=range]{flex:1;accent-color:var(--ac);margin:0}
 <script src="cap.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
+var IC_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.9v14.2a1 1 0 0 0 1.54.84l11.1-7.1a1 1 0 0 0 0-1.68L9.04 4.06A1 1 0 0 0 7.5 4.9z"/></svg>';
+var IC_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.4" y="5" width="4.2" height="14" rx="1.5"/><rect x="13.4" y="5" width="4.2" height="14" rx="1.5"/></svg>';
 var tr=[],cur=-1,pl=[],likes=[],plays={},recent=[],tab='songs',view={k:null},Q='',vis=[],queue=[],ALB=[],ART=[],opt={sh:false,rp:false},ytOn=false,ytD=0,ytEnd=false,au=$('au');
 var TABS=[['songs','Músicas'],['top','Mais tocadas'],['pl','Playlists'],['al','Álbuns']];
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -192,7 +203,7 @@ function prog(c,t){var p=t?c/t*100:0;$('bp').style.width=p+'%';$('s').value=p;$(
 function U(){var t=cur>=0?tr[cur]:null;$('mini').style.display=t?'block':'none';if(!t){document.body.classList.remove('run','fpo');return}var on=isOn(),lk=likes.indexOf(t.id)>=0;
 $('mt').textContent=$('ft2').textContent=t.name;$('ms').textContent=t.yt?'YouTube':(t.artist||'desconhecido');$('fs').textContent=t.yt?'YouTube':(t.album||'');$('fa').textContent=t.yt?'':(t.artist||'desconhecido');
 $('cnt').textContent=(queue.indexOf(cur)+1)+'/'+queue.length;$('art').style.visibility=t.yt?'hidden':'visible';
-$('mp').textContent=$('pb').textContent=on?'⏸':'▶';
+$('mp').innerHTML=$('pb').innerHTML=on?IC_PAUSE:IC_PLAY;
 if(skin=='hud'){$('hsrc').textContent=t.dl||t.dev?'LOCAL':(t.yt?'YOUTUBE':'WEB');$('htrk').textContent=('0'+(queue.indexOf(cur)+1)).slice(-2)+'/'+('0'+queue.length).slice(-2);$('hst').textContent=on?'PLAY':'PAUSE';$('hmd').textContent=(opt.rp?'RPT ':'')+(opt.sh?'SHF':'FLAT')}
 $('sh').className=opt.sh?'ib on':'ib';$('rp').className=opt.rp?'ib on':'ib';document.body.classList.toggle('run',on)}
 function openFP(){$('fp').style.display='flex';document.body.classList.add('fpo')}function closeFP(){$('fp').style.display='none';document.body.classList.remove('fpo')}
