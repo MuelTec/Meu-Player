@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(MusicLibraryPlugin.class);
         registerPlugin(YouTubeDownloadPlugin.class);
+        registerPlugin(MediaNotificationPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

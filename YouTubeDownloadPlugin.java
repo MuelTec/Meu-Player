@@ -183,6 +183,53 @@ public class YouTubeDownloadPlugin extends Plugin {
         }, "yt-download").start();
     }
 
+    /**
+     * Resolve o link e devolve a URL direta do melhor stream de audio
+     * SEM baixar o arquivo - usado para tocar musicas do YouTube direto
+     * no <audio> do app (funciona em segundo plano).
+     * Retorna: {url, id, title, duration}
+     */
+    @PluginMethod
+    public void resolve(final PluginCall call) {
+        final String url = call.getString("url");
+        if (url == null || url.trim().isEmpty()) {
+            call.reject("Link ausente");
+            return;
+        }
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ensureInit();
+
+                    StreamInfo info = StreamInfo.getInfo(url.trim());
+                    AudioStream best = pickAudio(info.getAudioStreams());
+                    if (best == null) {
+                        call.reject("Nenhum audio disponivel para este link");
+                        return;
+                    }
+                    String content = best.getContent();
+                    if (content == null || content.isEmpty()) {
+                        call.reject("URL do audio indisponivel");
+                        return;
+                    }
+
+                    JSObject ret = new JSObject();
+                    ret.put("url", content);
+                    ret.put("id", info.getId());
+                    ret.put("title", info.getName());
+                    ret.put("duration", info.getDuration());
+                    call.resolve(ret);
+                } catch (Exception e) {
+                    String msg = e.getMessage();
+                    call.reject("Erro ao resolver: "
+                            + (msg != null ? msg : e.getClass().getSimpleName()));
+                }
+            }
+        }, "yt-resolve").start();
+    }
+
     /** Busca no YouTube e retorna itens (titulo, url, canal, duracao, thumb). */
     @PluginMethod
     public void search(final PluginCall call) {
