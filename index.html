@@ -190,7 +190,7 @@ return '<div class="th">'+ic+(u?'<img src="'+esc(src(u))+'" alt="" loading="lazy
 function setCov(t){var u=t?thumb(t):'',im=$('artimg'),mt=$('mth');
 if(im){if(u){var s=src(u);if(im.getAttribute('src')!=s){im.classList.add('ok');im.src=s}}else{im.removeAttribute('src');im.classList.remove('ok')}}
 if(mt&&mt.getAttribute('data-u')!=String(u)){mt.setAttribute('data-u',u);mt.innerHTML=u?'<img src="'+esc(src(u))+'" alt="" onerror="this.remove()">':IC_MUSIC}}
-var tr=[],cur=-1,pl=[],likes=[],plays={},recent=[],tab='songs',view={k:null},Q='',vis=[],queue=[],ALB=[],ART=[],opt={sh:false,rp:false},ytOn=false,ytD=0,ytEnd=false,ytMode=null,mnt=null,permWarn=0,au=$('au');
+var tr=[],cur=-1,pl=[],likes=[],plays={},recent=[],tab='songs',view={k:null},Q='',vis=[],queue=[],ALB=[],ART=[],opt={sh:false,rp:false},ytOn=false,ytD=0,ytEnd=false,ytMode=null,mnt=null,permWarn=0,ytErrT=null,au=$('au');
 var TABS=[['songs','Músicas'],['top','Mais tocadas'],['pl','Playlists'],['al','Álbuns']];
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 try{var d=JSON.parse(localStorage.getItem('d2')||'{}');tr=d.yt||[];pl=d.pl||[];likes=d.likes||[];plays=d.plays||{};recent=d.recent||[]}catch(e){}
@@ -243,7 +243,7 @@ function vidOf(u){var m=String(u||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)
 function ytRow(x,n){var d=x.duration>0?fm(x.duration):'';var th='<div class="th">'+(x.thumb?'<img src="'+esc(x.thumb)+'" alt="" loading="lazy" onerror="this.remove()">':IC_MUSIC)+'</div>';return '<div class="r">'+th+'<div class="n" onclick="ytPlay('+n+')" style="cursor:pointer"><b>'+esc(x.title||'')+'</b><small>'+esc(x.uploader||'YouTube')+(d?' · '+d:'')+'</small></div><button class="ib" onclick="ytPlay('+n+')" title="Tocar online">'+IC_PLAY+'</button><button class="ib" onclick="ytDl('+n+')" title="Baixar">'+IC_DL+'</button></div>'}
 function ytPlay(n){var x=ytRes[n];if(!x)return;var v=vidOf(x.url);if(!v){alert('Só vídeos podem ser tocados.');return}
 var i=byId('y'+v);if(i<0){tr.push({id:'y'+v,name:x.title||('YouTube · '+v),yt:v,thumb:x.thumb||''});save()}else if(x.thumb&&!tr[i].thumb){tr[i].thumb=x.thumb;save()}
-back();var j=byId('y'+v);if(j>=0)play(j)}
+var j=byId('y'+v);if(j>=0)play(j)}
 function ytDl(n){var x=ytRes[n];if(!x)return;if(!vidOf(x.url)){alert('Só vídeos podem ser baixados.');return}doDl(x.url,x)}
 
 function newPl(i){var n=prompt('Nome da nova playlist');if(!n||!n.trim())return;pl.push({name:n.trim(),ids:[]});var k=pl.length-1;if(typeof i=='number'&&i>=0)pl[k].ids.push(tr[i].id);save();if(typeof i=='number'&&i>=0)openSheet(i);else R()}
@@ -294,19 +294,19 @@ function hideY(){clearTimeout(toastY.t);var b=$('dlbar');if(b&&/Preparando/.test
 /* Toca o YouTube num <audio> (segue em segundo plano). Se falhar, volta pro iframe. */
 function ytFrame(v){ytMode='frame';ytOn=true;$('yt').style.display='block';$('yt').innerHTML='<iframe referrerpolicy="strict-origin-when-cross-origin" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/'+v+'?autoplay=1&playsinline=1&enablejsapi=1"></iframe>';
 $('yt').firstChild.onload=function(){try{this.contentWindow.postMessage(JSON.stringify({event:'listening'}),'*')}catch(e){}ytCmd('addEventListener',['onStateChange'])};U()}
-function ytStart(t){var P=getP(),idT=t.id;
+function ytStart(t,att){var P=getP(),idT=t.id;att=att||0;
 if(P&&P.resolve&&isNat()){toastY('Preparando o áudio…');
 P.resolve({url:'https://www.youtube.com/watch?v='+t.yt}).then(function(r){
 if(cur<0||!tr[cur]||tr[cur].id!=idT)return;hideY();
 if(r&&r.url){ytMode='audio';au.src=r.url;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){if(cur>=0&&tr[cur]&&tr[cur].id==idT)ytFrame(t.yt)})}
-else ytFrame(t.yt)}).catch(function(){if(cur>=0&&tr[cur]&&tr[cur].id==idT){hideY();ytFrame(t.yt)}})}
+else if(att<1)ytStart(t,att+1);else ytFrame(t.yt)}).catch(function(){if(cur>=0&&tr[cur]&&tr[cur].id==idT){if(att<1)setTimeout(function(){if(cur>=0&&tr[cur]&&tr[cur].id==idT)ytStart(t,att+1)},900);else{hideY();ytFrame(t.yt)}}})}
 else ytFrame(t.yt)}
 function play(i){cur=i;var t=tr[i];queue=vis.indexOf(i)>=0?vis.slice():dl('all');plays[t.id]=(plays[t.id]||0)+1;recent=[t.id].concat(recent.filter(function(x){return x!=t.id})).slice(0,12);save();ytEnd=false;
 if(t.yt){au.pause();try{au.removeAttribute('src');au.load()}catch(e){}ytOn=false;ytD=0;ytMode=null;$('yt').style.display='none';$('yt').innerHTML='';ytStart(t)}
 else{$('yt').style.display='none';$('yt').innerHTML='';ytMode=null;au.src=(t.dev||t.dl)?fsrc(t.path):t.src;au.play()}R()}
 function isOn(){return cur>=0&&(ytMode=='frame'?ytOn:!au.paused)}
 function pp(){if(cur<0){if(vis.length)play(vis[0]);return}if(ytMode=='frame'){ytCmd(ytOn?'pauseVideo':'playVideo');ytOn=!ytOn;U()}else if(au.src){au.paused?au.play():au.pause()}}
-function next(){var v=queue;if(!v.length)return;if(opt.sh){play(v[Math.floor(Math.random()*v.length)]);return}var k=v.indexOf(cur)+1;if(k>0&&k<v.length)play(v[k]);else if(opt.rp||k==0)play(v[0])}
+function next(){var v=queue;if(!v.length){var a=dl('all');if(a.length)play(a[0]);return}if(opt.sh){play(v[Math.floor(Math.random()*v.length)]);return}var k=v.indexOf(cur)+1;if(k>0&&k<v.length)play(v[k]);else play(v[0])}
 function prev(){if(cur>=0&&ytMode!='frame'&&au.currentTime>3){au.currentTime=0;return}var k=queue.indexOf(cur);if(k>0)play(queue[k-1])}
 function tog(k){opt[k]=!opt[k];U()}
 function prog(c,t){var p=t?c/t*100:0;$('bp').style.width=p+'%';$('s').value=p;$('c').textContent=$('mc').textContent=fm(c);$('d').textContent=$('md').textContent=fm(t)}
@@ -325,6 +325,8 @@ if(!silent){var b=$('dlbar');if(b){b.innerHTML=IC_PAL+'Tema: '+SKIN_NAME[k];b.st
 U()}
 function cycleSkin(){var i=(SKINS.indexOf(skin)+1)%SKINS.length;setSkin(SKINS[i])}
 au.onplay=au.onpause=U;au.onended=next;au.ontimeupdate=function(){if(au.duration)prog(au.currentTime,au.duration)};
+/* Stream direto do YouTube falhou no meio da musica: tenta de novo uma vez e volta pro iframe */
+au.onerror=function(){if(ytMode=='audio'&&cur>=0&&tr[cur]&&tr[cur].yt){if(ytErrT!=tr[cur].id){ytErrT=tr[cur].id;ytStart(tr[cur],1)}else{ytErrT=null;ytFrame(tr[cur].yt)}}};
 $('s').oninput=function(){var v=$('s').value/100;if(cur>=0&&ytMode=='frame'){if(ytD)ytCmd('seekTo',[v*ytD,true])}else if(au.duration)au.currentTime=v*au.duration};
 window.addEventListener('message',function(e){if(typeof e.data!='string'||String(e.origin).indexOf('youtube')<0)return;var m;try{m=JSON.parse(e.data)}catch(x){return}
 var i=m.info;if(m.event!='infoDelivery'&&m.event!='onStateChange'||!i)return;if(i.duration)ytD=i.duration;if(i.currentTime!=null&&ytD)prog(i.currentTime,ytD);
