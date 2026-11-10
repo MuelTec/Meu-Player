@@ -4,7 +4,7 @@
 <title>Reprodutor de música</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap">
 <style>
 :root{--bg:#000;--tx:#fff;--mu:#8a8a8a;--ac:#7fdcf0;--ln:#2a2a2a;--glow:rgba(127,220,240,.4);--fnt:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--rowbg:rgba(255,255,255,.05);--rowbd:rgba(255,255,255,.09);--rowr:14px;--thr:10px;--thumbbg:#141726;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff;--tx:#111;--mu:#666;--ac:#0a7a99;--ln:#ddd}}
@@ -14,7 +14,7 @@ body{max-width:560px;margin:auto;padding:0 16px 100px}
 input,select,textarea{font-family:inherit}
 /* ====== TEMAS DO APP INTEIRO (data-skin no <html>, mesmos 3 skins do player) ====== */
 :root[data-skin=neon]{--bg:#04030d;--tx:#e9edff;--mu:#8e96bd;--ac:#7fdcf0;--ln:#232a4a;--glow:rgba(127,220,240,.45);--fnt:'Rajdhani','Segoe UI',system-ui,sans-serif;--rowbg:rgba(16,19,40,.72);--rowbd:rgba(127,220,240,.16);--rowr:14px;--thr:10px;--thumbbg:#0d1124;background:radial-gradient(1200px 700px at 50% -10%,#101226 0%,#04030d 62%),radial-gradient(760px 520px at 110% 105%,rgba(192,132,252,.18),transparent 60%),#04030d}
-:root[data-skin=hud]{--bg:#04070c;--tx:#d7ffe9;--mu:#4f8a72;--ac:#00ff9d;--ln:#12382b;--glow:rgba(0,255,157,.4);--fnt:'Chakra Petch','Segoe UI',system-ui,sans-serif;--rowbg:rgba(6,14,12,.82);--rowbd:rgba(0,255,157,.2);--rowr:3px;--thr:2px;--thumbbg:#060d12;background:linear-gradient(rgba(0,255,155,.05) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(0,255,155,.05) 1px,transparent 1px) 0 0/34px 100%,radial-gradient(900px 520px at 50% -10%,rgba(0,255,157,.08),transparent 70%),#04070c}
+:root[data-skin=hud]{--bg:#150826;--tx:#ffe9f6;--mu:#a98bd0;--ac:#ff2d95;--ln:#3d2158;--glow:rgba(255,45,149,.45);--fnt:'Rajdhani','Segoe UI',system-ui,sans-serif;--rowbg:rgba(21,8,38,.85);--rowbd:rgba(255,45,149,.28);--rowr:3px;--thr:2px;--thumbbg:#1d0f33;background:linear-gradient(rgba(255,45,149,.05) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(140,70,255,.06) 1px,transparent 1px) 0 0/34px 100%,radial-gradient(900px 520px at 50% -10%,rgba(255,122,61,.14),transparent 70%),radial-gradient(700px 420px at 85% 115%,rgba(255,45,149,.14),transparent 70%),#150826}
 :root[data-skin=glass]{--bg:#05071a;--tx:#eae7fb;--mu:#9b95c9;--ac:#7ee7f5;--ln:#2a2440;--glow:rgba(126,231,245,.42);--fnt:'Inter','Segoe UI',system-ui,sans-serif;--rowbg:rgba(255,255,255,.06);--rowbd:rgba(255,255,255,.13);--rowr:16px;--thr:12px;--thumbbg:rgba(8,10,26,.6);background:radial-gradient(700px 500px at 105% -5%,rgba(124,58,237,.38),transparent 60%),radial-gradient(700px 520px at -5% 105%,rgba(6,182,212,.26),transparent 60%),linear-gradient(160deg,#14082b 0%,#0a1030 45%,#061a2e 100%)}
 :root[data-skin=neon] body,:root[data-skin=hud] body,:root[data-skin=glass] body{background:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -50,8 +50,8 @@ body.fpo #yt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:5
 .pr{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ac)}.bar{flex:1;height:2px;background:var(--ln)}.bar i{display:block;height:2px;width:0;background:var(--tx)}
 #dlbar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40;background:rgba(4,6,14,.94);color:var(--ac);border:1px solid var(--ac);padding:8px 18px;border-radius:999px;font-size:14px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 16px var(--glow);backdrop-filter:blur(6px)}
 /* ====== SKINS DA TELA DE REPRODUCAO (botao de paleta alterna e salva) ====== */
-#hudline{display:none;justify-content:space-between;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:10px;color:#3a7a60;letter-spacing:.12em;text-transform:uppercase;border:1px dashed #12382b;padding:7px 10px;border-radius:4px;margin-top:8px}
-#hudline b{color:#ffb300;font-weight:600}
+#hudline{display:none;justify-content:space-between;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:10px;color:#ff9edb;letter-spacing:.12em;text-transform:uppercase;border:1px dashed #5b2f86;padding:7px 10px;border-radius:4px;margin-top:8px}
+#hudline b{color:#ff7a3d;font-weight:600}
 @keyframes spinS{to{transform:rotate(360deg)}}
 @keyframes pulseA{50%{transform:scale(1.05)}}
 @keyframes floatS{to{transform:translate(24px,30px) scale(1.12)}}
@@ -70,23 +70,23 @@ body.fpo #yt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:5
 #fp[data-skin=neon] #wf i{background:linear-gradient(180deg,#7fdcf0,#c084fc);box-shadow:0 0 6px rgba(127,220,240,.7)}
 #fp[data-skin=neon] .sd .ib.on{color:#c084fc}
 #fp[data-skin=neon] #cnt{color:#7fdcf0}
-/* -- B · HUD Tático -- */
-#fp[data-skin=hud]{background:#04070c}
-#fp[data-skin=hud]::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,155,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,155,.05) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
-#fp[data-skin=hud] .ft,#fp[data-skin=hud] #cnt{font-family:ui-monospace,Consolas,monospace;color:#33ffb1;letter-spacing:.1em}
-#fp[data-skin=hud] #art{flex:1;min-height:254px;position:relative;z-index:0;font-size:74px;color:#00ff9d;text-shadow:0 0 20px #00ff9d}
-#fp[data-skin=hud] #art::before{content:"";position:absolute;top:50%;left:50%;width:218px;height:218px;margin:-109px 0 0 -109px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#0a1410,#04070c 72%);border:1px dashed #12382b;box-shadow:0 0 0 8px #060d12,0 0 34px rgba(0,255,155,.22);z-index:-1}
-#fp[data-skin=hud] #art::after{content:"";position:absolute;top:50%;left:50%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:2px solid transparent;border-top-color:#00ff9d;border-right-color:rgba(0,255,155,.35);z-index:-1;animation:spinS 3.6s linear infinite}
-#fp[data-skin=hud] #ft2{font-family:ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:#d7ffe9;text-shadow:0 0 12px rgba(0,255,155,.35);font-size:19px}
-#fp[data-skin=hud] #fs,#fp[data-skin=hud] #fa{font-family:ui-monospace,Consolas,monospace;color:#00ff9d;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
-#fp[data-skin=hud] .pb{background:#04120d;border:2px solid #00ff9d;color:#00ff9d;border-radius:0;box-shadow:0 0 16px rgba(0,255,155,.4),inset 0 0 12px rgba(0,255,155,.15);clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
-#fp[data-skin=hud] .pr{font-family:ui-monospace,Consolas,monospace;color:#00ff9d}
-#fp[data-skin=hud] .bar{background:#0d1b17;border-radius:0}
-#fp[data-skin=hud] .bar i{background:#00ff9d;box-shadow:0 0 8px #00ff9d;border-radius:0}
-#fp[data-skin=hud] input[type=range]{accent-color:#00ff9d}
-#fp[data-skin=hud] #wf{border-top:1px dashed #12382b;padding-top:6px}
-#fp[data-skin=hud] #wf i{background:#00ff9d;opacity:.85;min-width:2px}
-#fp[data-skin=hud] .sd .ib.on{color:#ffb300;text-shadow:0 0 10px #ffb300}
+/* -- B · GTA VI -- */
+#fp[data-skin=hud]{background:#150826}
+#fp[data-skin=hud]::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,45,149,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,70,255,.07) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+#fp[data-skin=hud] .ft,#fp[data-skin=hud] #cnt{font-family:ui-monospace,Consolas,monospace;color:#ff9edb;letter-spacing:.1em}
+#fp[data-skin=hud] #art{flex:1;min-height:254px;position:relative;z-index:0;font-size:74px;color:#ff2d95;text-shadow:0 0 20px rgba(255,45,149,.85)}
+#fp[data-skin=hud] #art::before{content:"";position:absolute;top:50%;left:50%;width:218px;height:218px;margin:-109px 0 0 -109px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2a1145,#150826 72%);border:1px dashed #5b2f86;box-shadow:0 0 0 8px #1d0f33,0 0 34px rgba(255,45,149,.25);z-index:-1}
+#fp[data-skin=hud] #art::after{content:"";position:absolute;top:50%;left:50%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:2px solid transparent;border-top-color:#ff7a3d;border-right-color:rgba(255,122,61,.4);z-index:-1;animation:spinS 3.6s linear infinite}
+#fp[data-skin=hud] #ft2{font-family:'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#fff;text-shadow:0 0 12px rgba(255,45,149,.55);font-size:21px;font-weight:400}
+#fp[data-skin=hud] #fs,#fp[data-skin=hud] #fa{font-family:'Rajdhani','Segoe UI',system-ui,sans-serif;color:#ffa36b;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+#fp[data-skin=hud] .pb{background:linear-gradient(135deg,#ff2d95,#ff7a3d);border:2px solid #ff2d95;color:#fff;border-radius:0;box-shadow:0 0 16px rgba(255,45,149,.5),inset 0 0 12px rgba(0,0,0,.25);clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
+#fp[data-skin=hud] .pr{font-family:ui-monospace,Consolas,monospace;color:#ff9edb}
+#fp[data-skin=hud] .bar{background:#2a1145;border-radius:0}
+#fp[data-skin=hud] .bar i{background:linear-gradient(90deg,#ff2d95,#ff7a3d);box-shadow:0 0 8px rgba(255,45,149,.8);border-radius:0}
+#fp[data-skin=hud] input[type=range]{accent-color:#ff2d95}
+#fp[data-skin=hud] #wf{border-top:1px dashed #5b2f86;padding-top:6px}
+#fp[data-skin=hud] #wf i{background:linear-gradient(180deg,#ff2d95,#ff7a3d);opacity:.9;min-width:2px}
+#fp[data-skin=hud] .sd .ib.on{color:#ff7a3d;text-shadow:0 0 10px #ff7a3d}
 #fp[data-skin=hud] #hudline{display:flex}
 /* -- C · Glass Orbit -- */
 #fp[data-skin=glass]{background:linear-gradient(160deg,#14082b 0%,#0a1030 45%,#061a2e 100%);overflow:hidden}
@@ -329,7 +329,7 @@ if(skin=='hud'){$('hsrc').textContent=t.dl||t.dev?'LOCAL':(t.yt?'YOUTUBE':'WEB')
 $('sh').className=opt.sh?'ib on':'ib';$('rp').className=opt.rp?'ib on':'ib';document.body.classList.toggle('run',on)}
 function openFP(){$('fp').style.display='flex';document.body.classList.add('fpo')}function closeFP(){$('fp').style.display='none';document.body.classList.remove('fpo')}
 /* ===== Skins da tela de reprodução ===== */
-var SKINS=['neon','hud','glass'],SKIN_NAME={neon:'Neon Cyber',hud:'HUD Tático',glass:'Glass Orbit'};
+var SKINS=['neon','hud','glass'],SKIN_NAME={neon:'Neon Cyber',hud:'GTA VI',glass:'Glass Orbit'};
 var skin='neon';try{var _s=localStorage.getItem('skin');if(SKINS.indexOf(_s)>=0)skin=_s}catch(e){}
 function setSkin(k,silent){if(SKINS.indexOf(k)<0)k='neon';skin=k;$('fp').setAttribute('data-skin',k);document.documentElement.setAttribute('data-skin',k);try{localStorage.setItem('skin',k)}catch(e){}
 if(!silent){var b=$('dlbar');if(b){b.innerHTML=IC_PAL+'Tema: '+SKIN_NAME[k];b.style.display='block';clearTimeout(setSkin._t);setSkin._t=setTimeout(function(){b.style.display='none'},1500)}}
