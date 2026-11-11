@@ -34,9 +34,10 @@ import java.net.URL;
 
 /**
  * Mini player na barra de notificacoes.
- * - show({title, sub, playing, art}): monta a notificacao com MediaStyle + MediaSession
+ * - show({title, sub, playing, art, pos, dur}): monta a notificacao com MediaStyle + MediaSession
+ * - progress({pos, dur, playing}): atualiza a barra de progresso sem reconstruir a notificacao
  * - hide(): remove notificacao/servico
- * - Evento "action" ({act: prev|toggle|next|stop}) vindo dos botoes da notificacao.
+ * - Evento "action" ({act: prev|toggle|next|stop|seek}) vindo dos botoes da notificacao.
  * Tudo com classes do framework (API 21+), sem dependencias extras.
  */
 @CapacitorPlugin(name = "MediaNotification")
@@ -56,6 +57,12 @@ public class MediaNotificationPlugin extends Plugin {
     private String artKey = null;
     private Bitmap artBmp = null;
     private int artSeq = 0;
+    // Estado corrente para progress() atualizar metadata sem re-receber tudo
+    private String lastTitle = "Meu Player";
+    private String lastSub = "";
+    private long lastDur = 0;
+    private long lastPos = 0;
+    private boolean durChanged = false;
 
     @Override
     public void load() {
@@ -105,6 +112,14 @@ public class MediaNotificationPlugin extends Plugin {
         final String art = call.getString("art", "");
         final Boolean p = call.getBoolean("playing");
         final boolean playing = p != null && p;
+        final Double _pos = call.getDouble("pos");
+        final Double _dur = call.getDouble("dur");
+        final long posMs = (_pos != null && _pos > 0) ? (long) (double) _pos : 0L;
+        final long durMs = (_dur != null && _dur > 0) ? (long) (double) _dur : 0L;
+        lastTitle = title;
+        lastSub = sub;
+        lastDur = durMs;
+        lastPos = posMs;
 
         // Android 13+: permissao de notificacao em execucao
         boolean granted = true;
@@ -134,12 +149,12 @@ public class MediaNotificationPlugin extends Plugin {
             artKey = null;
             artBmp = null;
             main.post(new Runnable() {
-                @Override public void run() { post(title, sub, playing, null); }
+                @Override public void run() { post(title, sub, playing, null, posMs, durMs); }
             });
         } else if (art.equals(artKey)) {
             final Bitmap cached = artBmp;
             main.post(new Runnable() {
-                @Override public void run() { post(title, sub, playing, cached); }
+                @Override public void run() { post(title, sub, playing, cached, posMs, durMs); }
             });
         } else {
             new Thread(new Runnable() {
@@ -149,7 +164,7 @@ public class MediaNotificationPlugin extends Plugin {
                     artBmp = bmp;
                     if (seq == artSeq) {
                         main.post(new Runnable() {
-                            @Override public void run() { post(title, sub, playing, bmp); }
+                            @Override public void run() { post(title, sub, playing, bmp, posMs, durMs); }
                         });
                     }
                 }
@@ -159,6 +174,37 @@ public class MediaNotificationPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("granted", true);
         call.resolve(r);
+    }
+
+    /**
+     * progress({pos, dur, playing}): atualiza somente a MediaSession (barra de progresso
+     * da notificacao). Nao refaz a notificacao nem recarrega a capa - chamado ~1x/s.
+     */
+    @PluginMethod
+    public void progress(final PluginCall call) {
+        final Double _pos = call.getDouble("pos");
+        final Double _dur = call.getDouble("dur");
+        final Boolean p = call.getBoolean("playing");
+        final boolean playing = p != null && p;
+        if (_pos != null && _pos >= 0) lastPos = (long) (double) _pos;
+        if (_dur != null && _dur > 0 && (long) (double) _dur != lastDur) {
+            lastDur = (long) (double) _dur;
+            durChanged = true;
+        }
+        final long pos = lastPos;
+        main.post(new Runnable() {
+            @Override public void run() {
+                if (session == null) return;
+                try {
+                    if (durChanged) {
+                        durChanged = false;
+                        applyMeta(artBmp);
+                    }
+                    session.setPlaybackState(buildState(playing, pos));
+                } catch (Exception ignored) { }
+            }
+        });
+        call.resolve();
     }
 
     @PluginMethod
@@ -192,10 +238,10 @@ public class MediaNotificationPlugin extends Plugin {
         }
     }
 
-    private void post(String title, String sub, boolean playing, Bitmap art) {
+    private void post(String title, String sub, boolean playing, Bitmap art, long posMs, long durMs) {
         try {
             ensureChannel(getContext());
-            ensureSession(title, sub, playing, art);
+            ensureSession(title, sub, playing, art, posMs, durMs);
 
             int icon = getContext().getApplicationInfo().icon;
             if (icon == 0) icon = android.R.drawable.ic_media_play;
@@ -244,7 +290,8 @@ public class MediaNotificationPlugin extends Plugin {
         } catch (Exception ignored) { }
     }
 
-    private void ensureSession(String title, String sub, boolean playing, Bitmap art) {
+    private void ensureSession(String title, String sub, boolean playing, Bitmap art, long posMs, long durMs) {
+        lastPos = posMs;
         if (session == null) {
             try {
                 session = new MediaSession(getContext(), "MeuPlayer");
@@ -254,6 +301,13 @@ public class MediaNotificationPlugin extends Plugin {
                     @Override public void onSkipToNext() { emit("next"); }
                     @Override public void onSkipToPrevious() { emit("prev"); }
                     @Override public void onStop() { emit("stop"); }
+                    @Override public void onSeekTo(long pos) {
+                        lastPos = pos;
+                        JSObject o = new JSObject();
+                        o.put("act", "seek");
+                        o.put("pos", pos);
+                        notifyListeners("action", o);
+                    }
                 });
             } catch (Exception e) {
                 session = null;
@@ -261,23 +315,36 @@ public class MediaNotificationPlugin extends Plugin {
             }
         }
         try {
-            MediaMetadata.Builder md = new MediaMetadata.Builder()
-                    .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, sub)
-                    .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, title);
-            if (art != null) md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
-            session.setMetadata(md.build());
-            session.setPlaybackState(new PlaybackState.Builder()
-                    .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
-                            0, playing ? 1f : 0f)
-                    .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
-                            | PlaybackState.ACTION_PLAY_PAUSE
-                            | PlaybackState.ACTION_SKIP_TO_NEXT
-                            | PlaybackState.ACTION_SKIP_TO_PREVIOUS
-                            | PlaybackState.ACTION_STOP)
-                    .build());
+            applyMeta(art);
+            session.setPlaybackState(buildState(playing, posMs));
             if (!session.isActive()) session.setActive(true);
         } catch (Exception ignored) { }
+    }
+
+    /** Monta a metadata com titulo/artista/capa e duração (ms) quando conhecida. */
+    private void applyMeta(Bitmap art) {
+        if (session == null) return;
+        MediaMetadata.Builder md = new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, lastTitle)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, lastSub)
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, lastTitle);
+        if (lastDur > 0) md.putLong(MediaMetadata.METADATA_KEY_DURATION, lastDur);
+        if (art != null) md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
+        session.setMetadata(md.build());
+    }
+
+    /** PlaybackState com posicao real (ms) e acoes completas (inclui seek da barra). */
+    private PlaybackState buildState(boolean playing, long posMs) {
+        return new PlaybackState.Builder()
+                .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
+                        posMs, playing ? 1f : 0f)
+                .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+                        | PlaybackState.ACTION_PLAY_PAUSE
+                        | PlaybackState.ACTION_SKIP_TO_NEXT
+                        | PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                        | PlaybackState.ACTION_SEEK_TO
+                        | PlaybackState.ACTION_STOP)
+                .build();
     }
 
     private void cancelAll() {
