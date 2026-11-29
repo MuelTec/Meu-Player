@@ -93,6 +93,8 @@ body.playing .r.ln.on .eqb i:nth-child(3){animation-delay:.5s}
 .stat{background:var(--rowbg);border:1px solid var(--rowbd);border-radius:10px;padding:12px 14px;min-width:0}
 .stat b{display:block;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat small{display:block;color:var(--mu);font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== Fila robusta: offline / musica quebrada ===== */
+.r.off{opacity:.45}
 .em{color:var(--mu);padding:20px 0;line-height:1.5}
 .pn,#sb{display:none;flex-direction:column;gap:8px;padding:10px 0}
 .btn{background:var(--ac);color:#000;border:0;border-radius:8px;padding:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}.btn.g{background:none;color:var(--tx);border:1px solid var(--ln)}
@@ -248,7 +250,7 @@ return '<div class="th">'+ic+(u?'<img src="'+esc(src(u))+'" alt="" loading="lazy
 function setCov(t){var u=t?thumb(t):'',im=$('artimg'),mt=$('mth');
 if(im){if(u){var s=src(u);if(im.getAttribute('src')!=s){im.classList.add('ok');im.src=s}}else{im.removeAttribute('src');im.classList.remove('ok')}}
 if(mt&&mt.getAttribute('data-u')!=String(u)){mt.setAttribute('data-u',u);mt.innerHTML=u?'<img src="'+esc(src(u))+'" alt="" onerror="this.remove()">':IC_MUSIC}}
-var tr=[],cur=-1,pl=[],likes=[],plays={},recent=[],tab='songs',view={k:null},Q='',vis=[],queue=[],ALB=[],ART=[],opt={sh:false,rp:0},ytOn=false,ytD=0,ytEnd=false,ytMode=null,mnt=null,mnpP=0,lastC=0,lastT=0,permWarn=0,ytErrT=null,ytQIdx=-1,au=$('au'),sort='def',sleepAt=0,sleepEnd=false,sleepT=null,SPD=[.5,.75,1,1.25,1.5,2],spdI=2,pendingPlI=-1;
+var tr=[],cur=-1,pl=[],likes=[],plays={},recent=[],tab='songs',view={k:null},Q='',vis=[],queue=[],ALB=[],ART=[],opt={sh:false,rp:0},ytOn=false,ytD=0,ytEnd=false,ytMode=null,mnt=null,mnpP=0,lastC=0,lastT=0,permWarn=0,ytErrT=null,ytQIdx=-1,au=$('au'),sort='def',sleepAt=0,sleepEnd=false,sleepT=null,SPD=[.5,.75,1,1.25,1.5,2],spdI=2,pendingPlI=-1,skipTried={},skipMsg=0,ytWDT=null,ytEver=0;
 var TABS=[['songs','Músicas'],['top','Mais tocadas'],['pl','Playlists'],['al','Álbuns']];
 var SORTN={def:'Padrão',name:'Nome',artist:'Artista',dur:'Duração',new:'Recentes'};
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -260,7 +262,7 @@ function uq(k){var m={};tr.forEach(function(t){if(t[k])m[t[k]]=1});return Object
 function dl(k){var r=[];if(typeof k=='string'&&(k.slice(0,3)=='al:'||k.slice(0,3)=='ar:')){var f=k.slice(0,2)=='al'?'album':'artist',nm=(f=='album'?ALB:ART)[+k.slice(3)];tr.forEach(function(t,i){if(t[f]==nm)r.push(i)});return r}
 if(k=='all')return tr.map(function(t,i){return i});var ids=k=='liked'?likes:pl[k].ids;return ids.map(byId).filter(function(i){return i>=0})}
 function vt(){var k=view.k;if(typeof k=='string'&&k.slice(0,3)=='al:')return ALB[+k.slice(3)]||'';if(typeof k=='string'&&k.slice(0,3)=='ar:')return ART[+k.slice(3)]||'';return k=='liked'?'Curtidas':pl[k]?pl[k].name:''}
-function row(i){var t=tr[i],p=plays[t.id]||0;return '<div class="r'+(i==cur?' on':'')+'" onclick="play('+i+')">'+cov(t)+'<div class="n"><b>'+esc(t.name)+'</b><small>'+esc(t.yt?'YouTube':(t.artist||'desconhecido'))+(tab=='top'&&p?' · '+p+' plays':'')+'</small></div>'+(t.dur?'<span class="d">'+fm(t.dur/1000)+'</span>':'')+'<button class="ib" onclick="event.stopPropagation();openSheet('+i+')" title="Opções">'+IC_DOTS+'</button></div>'}
+function row(i){var t=tr[i],p=plays[t.id]||0;return '<div class="r'+(i==cur?' on':'')+(canPlay(i)?'':' off')+'" onclick="play('+i+')">'+cov(t)+'<div class="n"><b>'+esc(t.name)+'</b><small>'+esc(t.yt?'YouTube':(t.artist||'desconhecido'))+(tab=='top'&&p?' · '+p+' plays':'')+'</small></div>'+(t.dur?'<span class="d">'+fm(t.dur/1000)+'</span>':'')+'<button class="ib" onclick="event.stopPropagation();openSheet('+i+')" title="Opções">'+IC_DOTS+'</button></div>'}
 function grow(k,n,sub,icon){return '<div class="r" onclick="open_(\''+k+'\')"><div class="th">'+(icon||IC_PL)+'</div><div class="n"><b>'+esc(n)+'</b><small>'+sub+'</small></div><span class="d">'+IC_CHEV+'</span></div>'}
 /* ===== Home estilo Spotify: saudacao, prateleiras e lista numerada ===== */
 function greet(){var h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
@@ -268,8 +270,8 @@ function hashH(s){var h=0;s=String(s||'x');for(var i=0;i<s.length;i++)h=(h*31+s.
 function grTH(nm,ic){var h=hashH(nm);return '<div class="th" style="background:linear-gradient(135deg,hsl('+h+',62%,52%),hsl('+((h+45)%360)+',62%,32%));color:#fff;border:none">'+ic+'</div>'}
 function cd(th,title,sub,onclick){return '<div class="cd" onclick="'+onclick+'">'+th+'<b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div>'}
 function rowN(i,n){var t=tr[i],on=i==cur;var ix=on?'<span class="eqb"><i></i><i></i><i></i></span>':(n+1);
-return '<div class="r ln'+(on?' on':'')+'" onclick="play('+i+')"><span class="ix">'+ix+'</span>'+cov(t)+'<div class="n"><b>'+esc(t.name)+'</b><small>'+esc(t.yt?'YouTube':(t.artist||'desconhecido'))+'</small></div>'+(t.dur?'<span class="d">'+fm(t.dur/1000)+'</span>':'')+'<button class="ib" onclick="event.stopPropagation();openSheet('+i+')" title="Opções">'+IC_DOTS+'</button></div>'}
-function playAll(){var a=dl('all');if(!a.length)return;play(opt.sh?a[Math.floor(Math.random()*a.length)]:a[0])}
+return '<div class="r ln'+(on?' on':'')+(canPlay(i)?'':' off')+'" onclick="play('+i+')"><span class="ix">'+ix+'</span>'+cov(t)+'<div class="n"><b>'+esc(t.name)+'</b><small>'+esc(t.yt?'YouTube':(t.artist||'desconhecido'))+'</small></div>'+(t.dur?'<span class="d">'+fm(t.dur/1000)+'</span>':'')+'<button class="ib" onclick="event.stopPropagation();openSheet('+i+')" title="Opções">'+IC_DOTS+'</button></div>'}
+function playAll(){var a=dl('all').filter(canPlay);if(!a.length){toast('Nada disponível para tocar agora');return}play(opt.sh?a[Math.floor(Math.random()*a.length)]:a[0])}
 function homeH(){var h='',rec=recent.map(byId).filter(function(x){return x>=0}).slice(0,10);
 h+='<div class="sc-grid"><div class="sc" onclick="open_(\'liked\')">'+grTH('Curtidas',IC_HEART_F)+'<div><b>Curtidas</b><small>'+likes.length+' música'+(likes.length==1?'':'s')+'</small></div></div><div class="sc" onclick="playAll()">'+grTH('Tocar tudo',IC_PLAY)+'<div><b>Tocar tudo</b><small>Toda a biblioteca</small></div></div>';
 pl.slice(0,2).forEach(function(p,n){var ix=p.ids.map(byId).filter(function(x){return x>=0})[0];var th=ix>=0?cov(tr[ix]):grTH(p.name,IC_PL);h+='<div class="sc" onclick="open_('+n+')">'+th+'<div><b>'+esc(p.name)+'</b><small>'+p.ids.length+' música'+(p.ids.length==1?'':'s')+'</small></div></div>'});
@@ -427,26 +429,50 @@ function toastY(m){var b=$('dlbar');if(!b)return;b.textContent=m;b.style.display
 function hideY(){clearTimeout(toastY.t);var b=$('dlbar');if(b&&/Preparando/.test(b.textContent||''))b.style.display='none'}
 /* Toca o YouTube num <audio> (segue em segundo plano). Se falhar, volta pro iframe. */
 function ytFrame(v){ytMode='frame';ytOn=true;$('yt').style.display='block';$('yt').innerHTML='<iframe referrerpolicy="strict-origin-when-cross-origin" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/'+v+'?autoplay=1&playsinline=1&enablejsapi=1"></iframe>';
-$('yt').firstChild.onload=function(){try{this.contentWindow.postMessage(JSON.stringify({event:'listening'}),'*')}catch(e){}ytCmd('addEventListener',['onStateChange'])};applySpd();U()}
+$('yt').firstChild.onload=function(){try{this.contentWindow.postMessage(JSON.stringify({event:'listening'}),'*')}catch(e){}ytCmd('addEventListener',['onStateChange'])};if(cur>=0&&tr[cur])ytArm(tr[cur].id);applySpd();U()}
 function ytStart(t,att){var P=getP(),idT=t.id;att=att||0;
+if(!isOnline()){var _j=byId(idT);if(_j>=0)failCur(_j,'Sem internet — tocando a próxima disponível');return}
+ytArm(idT);
 if(P&&P.resolve&&isNat()){toastY('Preparando o áudio…');
 P.resolve({url:'https://www.youtube.com/watch?v='+t.yt}).then(function(r){
 if(cur<0||!tr[cur]||tr[cur].id!=idT)return;hideY();
 if(r&&r.url){ytMode='audio';au.src=r.url;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){if(cur>=0&&tr[cur]&&tr[cur].id==idT)ytFrame(t.yt)})}
 else if(att<1)ytStart(t,att+1);else ytFrame(t.yt)}).catch(function(){if(cur>=0&&tr[cur]&&tr[cur].id==idT){if(att<1)setTimeout(function(){if(cur>=0&&tr[cur]&&tr[cur].id==idT)ytStart(t,att+1)},900);else{hideY();ytFrame(t.yt)}}})}
 else ytFrame(t.yt)}
+/* ===== Fila robusta: offline, musica quebrada e YouTube mudo ===== */
+function isOnline(){return navigator.onLine!==false}
+/* Pode tocar AGORA: YouTube/URL remota so com internet; arquivo local so com path */
+function canPlay(i){var t=tr[i];if(!t)return false;if(t.yt)return isOnline();if(t.dev||t.dl)return !!t.path;if(t.src)return !/^https?:/.test(t.src)||isOnline();return false}
+function qOK(l){return l.filter(canPlay)}
+function skipReset(){skipTried={};skipMsg=0}
+function skipOk(){if(isOnline())skipReset()}
+/* Proxima musica tocavel apos 'from', na ordem da fila; se nao houver, qualquer da biblioteca */
+function nextPlayable(from){var v=queue.length?queue:dl('all'),k=from>=0?v.indexOf(from):-1,order=k>=0?v.slice(k+1).concat(v.slice(0,k+1)):v.slice(),all=dl('all'),i,n;
+for(n=0;n<order.length;n++){i=order[n];if(i>=0&&tr[i]&&canPlay(i)&&!skipTried[tr[i].id])return i}
+for(n=0;n<all.length;n++){i=all[n];if(tr[i]&&canPlay(i)&&!skipTried[tr[i].id])return i}
+return -1}
+/* Desiste da musica 'i' (sem internet/arquivo ruim) e segue para a proxima tocavel */
+function failCur(i,msg){if(i<0||!tr[i])return;skipTried[tr[i].id]=1;
+if(msg&&!skipMsg){skipMsg=1;toast(msg)}
+var nx=nextPlayable(i);
+if(nx<0){skipReset();endQueue();toast('Nada disponível para tocar agora — verifique sua conexão');return}
+play(nx)}
+/* Se o YouTube nao confirmar reproducao em 10s, desiste e pula */
+function ytArm(idT){clearTimeout(ytWDT);ytWDT=null;ytEver=0;
+ytWDT=setTimeout(function(){ytWDT=null;if(ytEver||!idT||cur<0||!tr[cur]||tr[cur].id!=idT)return;
+failCur(cur,isOnline()?'YouTube não respondeu — pulando':'Sem internet — tocando a próxima disponível')},10000)}
 /* Fila: busca do YouTube segue a ordem dos resultados; YouTube na biblioteca
    avanca so entre musicas YouTube; playlist/album/curtidas respeita a lista. */
-function qFor(i){var t=tr[i];if(!t.yt)return vis.indexOf(i)>=0?vis.slice():dl('all');
-if(view.k=='ytq'){var r=[];ytRes.forEach(function(x){var v=x&&vidOf(x.url),j=v?byId('y'+v):-1;if(j>=0)r.push(j)});return r}
-return view.k!==null&&vis.indexOf(i)>=0?vis.slice():dl('all').filter(function(k){return tr[k].yt})}
-function play(i){cur=i;lastC=0;lastT=0;var t=tr[i];
+function qFor(i){var t=tr[i];if(!t.yt)return qOK(vis.indexOf(i)>=0?vis.slice():dl('all'));
+if(view.k=='ytq'){var r=[];ytRes.forEach(function(x){var v=x&&vidOf(x.url),j=v?byId('y'+v):-1;if(j>=0)r.push(j)});return qOK(r)}
+return qOK(view.k!==null&&vis.indexOf(i)>=0?vis.slice():dl('all').filter(function(k){return tr[k].yt}))}
+function play(i){if(!canPlay(i)){failCur(i,tr[i]&&tr[i].yt&&!isOnline()?'Sem internet — tocando a próxima disponível':'Música indisponível — pulando');return}cur=i;lastC=0;lastT=0;var t=tr[i];
 if(!t.yt)ytQIdx=-1;else if(ytQIdx>=0){var _x=ytRes[ytQIdx],_v=_x&&vidOf(_x.url);if(!_v||('y'+_v)!=t.id)ytQIdx=-1}
 queue=qFor(i);plays[t.id]=(plays[t.id]||0)+1;recent=[t.id].concat(recent.filter(function(x){return x!=t.id})).slice(0,12);save();ytEnd=false;
 if(t.yt){au.pause();try{au.removeAttribute('src');au.load()}catch(e){}ytOn=false;ytD=0;ytMode=null;$('yt').style.display='none';$('yt').innerHTML='';ytStart(t)}
-else{$('yt').style.display='none';$('yt').innerHTML='';ytMode=null;au.src=(t.dev||t.dl)?fsrc(t.path):t.src;try{au.playbackRate=SPD[spdI]}catch(e){}au.play()}R()}
+else{$('yt').style.display='none';$('yt').innerHTML='';ytMode=null;au.src=(t.dev||t.dl)?fsrc(t.path):t.src;try{au.playbackRate=SPD[spdI]}catch(e){}var pr=au.play();if(pr&&pr.catch)pr.catch(function(){if(cur==i&&!au.error)toast('Toque em tocar para iniciar')})}R()}
 function isOn(){return cur>=0&&(ytMode=='frame'?ytOn:!au.paused)}
-function pp(){if(cur<0){if(vis.length)play(vis[0]);return}if(ytMode=='frame'){ytCmd(ytOn?'pauseVideo':'playVideo');ytOn=!ytOn;U()}else if(au.src){au.paused?au.play():au.pause()}}
+function pp(){if(cur<0){if(vis.length)play(vis[0]);return}if(!canPlay(cur)){failCur(cur,'Música indisponível — pulando');return}if(ytMode=='frame'){ytCmd(ytOn?'pauseVideo':'playVideo');ytOn=!ytOn;U()}else if(au.src){au.paused?au.play():au.pause()}}
 function restartCur(){ytEnd=false;if(ytMode=='frame'){ytCmd('seekTo',[0,true]);ytCmd('playVideo');ytOn=true;U();return}if(au.src){try{au.currentTime=0;au.play()}catch(e){}}}
 function endQueue(){if(ytMode=='frame'){ytOn=false;ytCmd('pauseVideo')}try{au.pause()}catch(e){}U()}
 function next(auto){if(cur<0){var a=queue.length?queue:dl('all');if(a.length)play(a[0]);return}
@@ -478,11 +504,16 @@ function setSkin(k,silent){if(SKINS.indexOf(k)<0)k='neon';skin=k;$('fp').setAttr
 if(!silent){var b=$('dlbar');if(b){b.innerHTML=IC_PAL+'Tema: '+SKIN_NAME[k];b.style.display='block';clearTimeout(setSkin._t);setSkin._t=setTimeout(function(){b.style.display='none'},1500)}}
 U()}
 function cycleSkin(){var i=(SKINS.indexOf(skin)+1)%SKINS.length;setSkin(SKINS[i])}
-au.onplay=au.onpause=U;au.onended=function(){next(1)};au.ontimeupdate=function(){if(au.duration)prog(au.currentTime,au.duration)};
-/* Stream direto do YouTube falhou no meio da musica: tenta de novo uma vez e volta pro iframe */
-au.onerror=function(){if(ytMode=='audio'&&cur>=0&&tr[cur]&&tr[cur].yt){if(ytErrT!=tr[cur].id){ytErrT=tr[cur].id;ytStart(tr[cur],1)}else{ytErrT=null;ytFrame(tr[cur].yt)}}};
+au.onplay=function(){if(ytMode=='audio'&&ytWDT){clearTimeout(ytWDT);ytWDT=null;ytEver=1;skipOk()}U()};au.onpause=U;au.onended=function(){next(1)};au.ontimeupdate=function(){if(au.duration)prog(au.currentTime,au.duration)};
+/* Stream direto do YouTube falhou no meio da musica: tenta de novo uma vez e volta pro iframe.
+   Sem internet pula direto; erro em musica local tambem pula (antes ficava travado em silencio). */
+au.onerror=function(){if(!au.src||!au.error||cur<0)return;var t=tr[cur];if(!t)return;
+if(t.yt){if(!isOnline()){failCur(cur,'Sem internet — tocando a próxima disponível');return}
+if(ytMode=='audio'){if(ytErrT!=t.id){ytErrT=t.id;ytStart(t,1)}else{ytErrT=null;ytFrame(t.yt)}}}
+else if(ytMode==null)failCur(cur,'Erro ao tocar essa música — pulando')};
 $('s').oninput=function(){var v=$('s').value/100;if(cur>=0&&ytMode=='frame'){if(ytD)ytCmd('seekTo',[v*ytD,true])}else if(au.duration)au.currentTime=v*au.duration;clearTimeout(mnt);mnt=setTimeout(MNapply,300)};
 window.addEventListener('message',function(e){if(typeof e.data!='string'||String(e.origin).indexOf('youtube')<0)return;var m;try{m=JSON.parse(e.data)}catch(x){return}
+if(ytMode=='frame'){if(ytWDT){clearTimeout(ytWDT);ytWDT=null}ytEver=1;skipOk()}
 var i=m.info;if(m.event!='infoDelivery'&&m.event!='onStateChange'||!i)return;if(i.duration)ytD=i.duration;if(i.currentTime!=null&&ytD)prog(i.currentTime,ytD);
 if(i.playerState!=null){ytOn=i.playerState==1||i.playerState==3;if(i.playerState==0&&!ytEnd){ytEnd=true;next(1)}U()}});
 function getML(){var C=window.CapacitorCore||window.Capacitor;if(window.MusicLibrary)return window.MusicLibrary;try{if(C&&C.registerPlugin)return C.registerPlugin('MusicLibrary')}catch(e){}try{if(C&&C.Plugins&&C.Plugins.MusicLibrary)return C.Plugins.MusicLibrary}catch(e){}if(C&&C.nativePromise)return {scan:function(){return C.nativePromise('MusicLibrary','scan',{})}};return null}
@@ -500,7 +531,7 @@ var a=(t.art&&!/^(https?:|blob:|data:)/.test(t.art))?t.art:(thumb(t)||''),q=null
 var dur=(ytMode=='frame'?ytD:(au.duration||t.dur/1000||0))||0,sec=(ytMode=='frame'?lastC:(au.currentTime||0))||0;
 try{q=P.show({title:t.name,sub:t.yt?'YouTube':(t.artist||'desconhecido'),playing:isOn(),art:a,pos:Math.round(sec*1000),dur:Math.round(dur*1000)})}catch(e){return}
 if(q&&q.then)q.then(function(r){if(r&&r.granted===false&&!permWarn){permWarn=1;var b=$('dlbar');if(b){b.textContent='Ative as notificações do app para ver o mini player';b.style.display='block';setTimeout(function(){if(/notificações/.test(b.textContent||''))b.style.display='none'},4000)}setTimeout(function(){if(cur>=0)MNapply()},1500)}}).catch(function(){})}
-function stopAll(){try{au.pause();au.removeAttribute('src');au.load()}catch(e){}ytMode=null;ytOn=false;ytD=0;$('yt').style.display='none';$('yt').innerHTML='';cur=-1;R()}
+function stopAll(){skipReset();try{au.pause();au.removeAttribute('src');au.load()}catch(e){}ytMode=null;ytOn=false;ytD=0;clearTimeout(ytWDT);ytWDT=null;$('yt').style.display='none';$('yt').innerHTML='';cur=-1;R()}
 function scanDev(silent){var P=getML(),nat=isNat();
 if(!P||!nat){if(!silent)alert(nat?'O plugin de música não foi carregado. (core='+!!window.CapacitorCore+', ponte='+!!(window.Capacitor&&window.Capacitor.nativePromise)+')':'A busca automática funciona só no app instalado. Use Escolher arquivos.');return}
 P.scan().then(function(r){var all=r.items||[],n=0,set={},cid=cur>=0?tr[cur].id:null;
@@ -509,6 +540,9 @@ if(i<0){tr.push({id:id,name:x.title||'Sem título',artist:ar,album:al,dur:x.dura
 tr=tr.filter(function(t){return !t.dev||set[t.id]});cur=cid?byId(cid):-1;autoPlArt();save();$('pn').style.display='none';R();if(!silent)alert(n+' músicas adicionadas ('+all.length+' no aparelho)')}).catch(function(e){if(!silent)alert('Não foi possível ler as músicas: '+((e&&e.message)||e))})}
 setSkin(skin,1);
 autoPlArt();applySpd();setSLP();R();if(isNat())scanDev(true);
+/* Conexao mudou: libera as musicas que foram puladas e re-renderiza (escurece/destaca) */
+window.addEventListener('online',function(){skipReset();R()});
+window.addEventListener('offline',function(){skipReset();R()});
 try{var YP=getP();if(isNat()&&YP&&YP.addListener)YP.addListener('progress',function(s){var b=$('dlbar');if(b){b.style.display='block';b.textContent='Baixando… '+(s.percent||0)+'%'}})}catch(e){}
 try{var MP=getMN();if(isNat()&&MP&&MP.addListener)MP.addListener('action',function(s){var a=s&&s.act;if(a=='toggle')pp();else if(a=='next')next();else if(a=='prev')prev();else if(a=='stop')stopAll();else if(a=='seek'){var ps=(s.pos||0)/1000;if(cur>=0&&ytMode=='frame'){if(ytD)ytCmd('seekTo',[ps,true])}else if(au.duration)au.currentTime=ps}})}catch(e){}
 </script></body></html>
