@@ -32,6 +32,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .r .n{flex:1;min-width:0;text-align:left}
 .r b{display:block;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r.on b{color:var(--ac);text-shadow:none}
 .r small{display:block;color:var(--mu);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+/* Nome longo: passa o texto inteiro quando nao cabe (efeito rolagem) */
+.mqi{display:inline-block;white-space:nowrap;animation:mqtx var(--mqt,6s) ease-in-out infinite alternate}
+@keyframes mqtx{0%,10%{transform:translateX(0)}90%,100%{transform:translateX(var(--mqx,-40px))}}
+.cd b.mqo{display:block;-webkit-line-clamp:unset}
 .th{position:relative;width:54px;height:54px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--thumbbg);border:1px solid rgba(255,255,255,.06);overflow:hidden;color:var(--mu)}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .th svg{width:22px;height:22px;opacity:.85}
@@ -309,7 +313,17 @@ if(det&&typeof view.k=='number')h='<div class="pl-act"><button class="btn g" onc
 else if(tab=='pl'){h=pl.map(function(p,n){return grow(n,p.name,p.ids.length+' músicas',IC_PL)}).join('')+'<div class="r" onclick="newPl()"><div class="th" style="color:var(--ac)">'+IC_PLUS+'</div><div class="n"><b style="color:var(--ac)">Nova playlist</b></div></div>'}
 else if(tab=='al'){h=ALB.map(function(n,k){return grow('al:'+k,n,dl('al:'+k).length+' músicas',IC_DISC)}).join('')||'<div class="em">Nenhum álbum encontrado.</div>'}
 else{h=ART.map(function(n,k){return grow('ar:'+k,n,dl('ar:'+k).length+' músicas',IC_USER)}).join('')||'<div class="em">Nenhum artista encontrado.</div>'}
-$('main').innerHTML=h;U()}
+$('main').innerHTML=h;U();mqAll()}
+/* Passa o nome inteiro (rolagem) quando ele esta cortado na tela */
+function mqAll(){var els=[].slice.call(document.querySelectorAll('#ttl,.cd b,.r b')),i,el,sp;
+for(i=0;i<els.length;i++){el=els[i];if(!el.textContent)continue;
+ if(!el.querySelector('.mqi')){el.innerHTML='<span class="mqi">'+esc(el.textContent)+'</span>';
+  if(el.parentNode&&el.parentNode.classList&&el.parentNode.classList.contains('cd'))el.classList.add('mqo')}}
+var ov=[];
+for(i=0;i<els.length;i++){sp=els[i].querySelector('.mqi');ov[i]=sp?sp.scrollWidth-els[i].clientWidth:0}
+for(i=0;i<els.length;i++){sp=els[i].querySelector('.mqi');if(!sp)continue;
+ if(ov[i]>4){els[i].style.setProperty('--mqx',(-ov[i])+'px');els[i].style.setProperty('--mqt',Math.min(14,Math.max(4,Math.round(ov[i]/35)))+'s');sp.style.animation='';els[i].style.textAlign='left'}
+ else{sp.style.animation='none';els[i].style.textAlign=''}}}
 function open_(k){view={k:isNaN(+k)?k:+k};Q='';$('qi').value='';R();scrollTo(0,0)}
 function back(){view={k:null};R()}
 /* Volta dentro do app: sheet > player > painel + > busca > visao > filtro > aba */
