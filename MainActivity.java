@@ -24,7 +24,9 @@ public class MainActivity extends BridgeActivity {
                     new ValueCallback<String>() {
                         @Override
                         public void onReceiveValue(String v) {
-                            if (!"\"1\"".equals(v)) {
+                            /* O JS retorna numero (1/0) ou texto ("1") dependendo do
+                               caminho; aceita as duas formas. */
+                            if (!"1".equals(v) && !"\"1\"".equals(v)) {
                                 reallyBack();
                             }
                         }

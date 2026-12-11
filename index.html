@@ -281,6 +281,7 @@ if(pl.length){h+='<div class="shf-h">Suas playlists</div><div class="rail">'+pl.
 if(ALB.length){h+='<div class="shf-h">Seus álbuns</div><div class="rail">'+ALB.map(function(nm,k){var l=dl('al:'+k),ix=l[0];var th=ix>=0?cov(tr[ix]):grTH(nm,IC_DISC);return cd(th,nm,l.length+' músicas','open_(\'al:'+k+'\')')}).join('')+'</div>'}
 if(ART.length){h+='<div class="shf-h">Seus artistas</div><div class="rail">'+ART.map(function(nm,k){var l=dl('ar:'+k),ix=l[0];var th=ix>=0?cov(tr[ix]):grTH(nm,IC_USER);return cd(th,nm,l.length+' músicas','open_(\'ar:'+k+'\')')}).join('')+'</div>'}
 h+='<div class="shf-h">No YouTube</div><div class="rail">'+cd(grTH('Mais ouvidas',IC_PLAY),'Suas mais ouvidas','Suas top tocadas','ytTopMine()')+cd(grTH('Charts',IC_MUSIC),'Charts global','As mais tocadas agora','ytCharts()')+'</div>';
+h+='<div class="shf-h">Gêneros</div><div class="rail">'+GENRES.map(function(g,n){return cd(grTH(g[0],IC_MUSIC),g[0],'Playlist do YouTube','ytGenre('+n+')')}).join('')+'</div>';
 return h+'<div class="shf-h">Suas músicas<span class="srt" onclick="cycleSort()">'+(SORTN[sort]||'Padrão')+' ▾</span></div>'}
 function R(){var det=view.k!==null,h='',list=null;ALB=uq('album');ART=uq('artist');
 $('bk').style.visibility=det?'visible':'hidden';$('hdr').className=det?'':'home';$('ttl').textContent=det?vt():greet();$('tabs').style.display=det?'none':'flex';
@@ -353,13 +354,27 @@ function step(){if(i>=todo.length){done();return}
  var it=todo[i++];bar.style.display='block';bar.textContent='Montando playlist… '+i+'/'+todo.length;
  if(it.yt){out.push({title:it.name,url:'https://www.youtube.com/watch?v='+it.yt,kind:'video',uploader:it.artist||'YouTube',duration:Math.round((it.dur||0)/1000),thumb:it.thumb||''});setTimeout(step,0);return}
  P.search({query:it.q}).then(function(r){var xs=((r&&r.items)||[]).filter(function(x){return x&&x.kind=='video'&&x.url});
-  if(it.take)out=out.concat(xs.slice(0,it.take));else if(xs.length)out.push(xs[0]);step()}).catch(function(){step()})}
+  if(it.take)out=out.concat(xs.slice(0,it.take));else if(xs.length)out.push(bestOf(xs,it));step()}).catch(function(){step()})}
 step()}
+/* Escolhe o resultado que mais casa com a faixa (evita resposta aleatoria do YouTube) */
+function bestOf(xs,it){var toks=function(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(function(w){return w.length>2})};
+var want=toks((it.name||'')+' '+(it.artist||''));if(!want.length)return xs[0];
+var best=xs[0],bs=-1;xs.forEach(function(x){var have=toks((x.title||'')+' '+(x.uploader||'')),s=0;
+ want.forEach(function(w){if(have.indexOf(w)>=0)s++});var sc=s/want.length;if(sc>bs){bs=sc;best=x}});return best}
 function ytTopMine(){var ids=Object.keys(plays).filter(function(id){return plays[id]>0}).sort(function(a,b){return plays[b]-plays[a]});
 var todo=[];ids.forEach(function(id){var i=byId(id);if(i>=0&&todo.length<8){var t=tr[i];todo.push({q:(t.name+' '+(t.artist||'')).trim(),name:t.name,artist:t.artist,yt:t.yt,dur:t.dur,thumb:t.thumb})}});
 if(!todo.length){alert('Suas músicas ainda não têm reproduções registradas.');return}
 ytBuild('Suas mais ouvidas',todo)}
 function ytCharts(){ytBuild('Charts global',[{q:'as mais tocadas hoje',take:20},{q:'musicas em alta hoje',take:20},{q:'top 50 global',take:20},{q:'mais ouvidas hoje',take:20}])}
+/* ===== Playlists por genero ===== */
+var GENRES=[['Funk BR',['funk brasileiro mais tocadas','funk do ano mais ouvido']],
+['Sertanejo',['sertanejo mais tocadas','sertanejo universitário mais tocado']],
+['Brega',['brega mais tocado','tecnobrega mais tocado']],
+['Pagode',['pagode mais tocado','samba pagode mais tocado']],
+['Axé',['axé mais tocado','axé carnaval mais tocado']],
+['Rap/Rock nacional',['rap nacional mais tocado','rock brasileiro mais tocado']],
+['Gospel',['gospel mais tocado','música evangélica mais tocada']]];
+function ytGenre(n){var g=GENRES[n];if(!g)return;ytBuild(g[0],g[1].map(function(q){return {q:q,take:15}}))}
 function vidOf(u){var m=String(u||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null}
 function ytRow(x,n){var d=x.duration>0?fm(x.duration):'';var th='<div class="th">'+(x.thumb?'<img src="'+esc(x.thumb)+'" alt="" loading="lazy" onerror="this.remove()">':IC_MUSIC)+'</div>';return '<div class="r">'+th+'<div class="n" onclick="ytPlay('+n+')" style="cursor:pointer"><b>'+esc(x.title||'')+'</b><small>'+esc(x.uploader||'YouTube')+(d?' · '+d:'')+'</small></div><button class="ib" onclick="ytPlay('+n+')" title="Tocar online">'+IC_PLAY+'</button><button class="ib" onclick="ytDl('+n+')" title="Baixar">'+IC_DL+'</button></div>'}
 function ytPlay(n){var x=ytRes[n];if(!x)return;var v=vidOf(x.url);if(!v){alert('Só vídeos podem ser tocados.');return}
