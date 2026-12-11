@@ -251,7 +251,7 @@ function setCov(t){var u=t?thumb(t):'',im=$('artimg'),mt=$('mth');
 if(im){if(u){var s=src(u);if(im.getAttribute('src')!=s){im.classList.add('ok');im.src=s}}else{im.removeAttribute('src');im.classList.remove('ok')}}
 if(mt&&mt.getAttribute('data-u')!=String(u)){mt.setAttribute('data-u',u);mt.innerHTML=u?'<img src="'+esc(src(u))+'" alt="" onerror="this.remove()">':IC_MUSIC}}
 var tr=[],cur=-1,pl=[],likes=[],plays={},recent=[],tab='songs',view={k:null},Q='',vis=[],queue=[],ALB=[],ART=[],opt={sh:false,rp:0},ytOn=false,ytD=0,ytEnd=false,ytMode=null,mnt=null,mnpP=0,lastC=0,lastT=0,permWarn=0,ytErrT=null,ytQIdx=-1,au=$('au'),sort='def',sleepAt=0,sleepEnd=false,sleepT=null,SPD=[.5,.75,1,1.25,1.5,2],spdI=2,pendingPlI=-1,skipTried={},skipMsg=0,ytWDT=null,ytEver=0;
-var TABS=[['songs','Músicas'],['top','Mais tocadas'],['pl','Playlists'],['al','Álbuns']];
+var TABS=[['songs','Músicas'],['top','Mais tocadas'],['dl','Baixadas'],['pl','Playlists'],['al','Álbuns']];
 var SORTN={def:'Padrão',name:'Nome',artist:'Artista',dur:'Duração',new:'Recentes'};
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 try{var d=JSON.parse(localStorage.getItem('d2')||'{}');tr=d.yt||[];pl=d.pl||[];likes=d.likes||[];plays=d.plays||{};recent=d.recent||[];sort=d.sort||'def'}catch(e){}
@@ -280,16 +280,19 @@ if(rec.length)h+='<div class="shf-h">Continuar ouvindo</div><div class="rail">'+
 if(pl.length){h+='<div class="shf-h">Suas playlists</div><div class="rail">'+pl.map(function(p,n){var ix=p.ids.map(byId).filter(function(x){return x>=0})[0];var th=ix>=0?cov(tr[ix]):grTH(p.name,IC_PL);return cd(th,p.name,p.ids.length+' músicas','open_('+n+')')}).join('')+'</div>'}
 if(ALB.length){h+='<div class="shf-h">Seus álbuns</div><div class="rail">'+ALB.map(function(nm,k){var l=dl('al:'+k),ix=l[0];var th=ix>=0?cov(tr[ix]):grTH(nm,IC_DISC);return cd(th,nm,l.length+' músicas','open_(\'al:'+k+'\')')}).join('')+'</div>'}
 if(ART.length){h+='<div class="shf-h">Seus artistas</div><div class="rail">'+ART.map(function(nm,k){var l=dl('ar:'+k),ix=l[0];var th=ix>=0?cov(tr[ix]):grTH(nm,IC_USER);return cd(th,nm,l.length+' músicas','open_(\'ar:'+k+'\')')}).join('')+'</div>'}
+h+='<div class="shf-h">No YouTube</div><div class="rail">'+cd(grTH('Mais ouvidas',IC_PLAY),'Suas mais ouvidas','Suas top tocadas','ytTopMine()')+cd(grTH('Charts',IC_MUSIC),'Charts global','As mais tocadas agora','ytCharts()')+'</div>';
 return h+'<div class="shf-h">Suas músicas<span class="srt" onclick="cycleSort()">'+(SORTN[sort]||'Padrão')+' ▾</span></div>'}
 function R(){var det=view.k!==null,h='',list=null;ALB=uq('album');ART=uq('artist');
 $('bk').style.visibility=det?'visible':'hidden';$('hdr').className=det?'':'home';$('ttl').textContent=det?vt():greet();$('tabs').style.display=det?'none':'flex';
 if(!det)$('tabs').innerHTML=TABS.map(function(t){return '<button class="tb'+(tab==t[0]?' on':'')+'" onclick="tab=\''+t[0]+'\';R()">'+t[1]+'</button>'}).join('');
 if(det&&view.k=='ytq')list=null;else if(det)list=dl(view.k);else if(tab=='songs')list=dl('all');else if(tab=='liked')list=dl('liked');
 else if(tab=='top')list=dl('all').filter(function(i){return plays[tr[i].id]>0}).sort(function(a,b){return plays[tr[b].id]-plays[tr[a].id]});
+else if(tab=='dl')list=dl('all').filter(function(i){return tr[i].dl&&tr[i].path});
 if(det&&view.k=='ytq'){h=ytRes.map(ytRow).join('')||'<div class="em">Nada encontrado.</div>';$('ttl').textContent='YouTube · '+ytQ}
 else if(!det&&tab=='songs'&&!Q){list=srtOf(list);vis=list;h=list.length?homeH()+list.map(rowN).join('')+statH():'<div class="em">Nenhuma música ainda. Toque no + no topo e depois em Buscar músicas do aparelho.</div>'}
-else if(list){var q=Q.toLowerCase();if(q)list=list.filter(function(i){var t=tr[i];return (t.name+' '+(t.artist||'')+' '+(t.album||'')).toLowerCase().indexOf(q)>=0});if(!det&&tab=='songs')list=srtOf(list);vis=list;h=list.map(row).join('');
-if(!h)h='<div class="em">'+(tab=='top'&&!det?'Toque em músicas para ver as mais tocadas.':tab=='liked'&&!det?'Nada por aqui.':tr.length?'Nada por aqui.':'Nenhuma música ainda. Toque no + no topo e depois em Buscar músicas do aparelho.')+'</div>';
+else if(list){var q=Q.toLowerCase();if(q)list=list.filter(function(i){var t=tr[i];return (t.name+' '+(t.artist||'')+' '+(t.album||'')).toLowerCase().indexOf(q)>=0});if(!det&&(tab=='songs'||tab=='dl'))list=srtOf(list);vis=list;h=list.map(row).join('');
+if(!h)h='<div class="em">'+(tab=='top'&&!det?'Toque em músicas para ver as mais tocadas.':tab=='dl'&&!det?'Nenhuma música baixada ainda. Toque no + e em Baixar do YouTube.':tab=='liked'&&!det?'Nada por aqui.':tr.length?'Nada por aqui.':'Nenhuma música ainda. Toque no + no topo e depois em Buscar músicas do aparelho.')+'</div>';
+if(!det&&tab=='dl'&&list.length)h='<div class="shf-h">Baixadas<span class="srt" onclick="cycleSort()">'+(SORTN[sort]||'Padrão')+' ▾</span></div>'+h;
 if(det&&typeof view.k=='number')h='<div class="pl-act"><button class="btn g" onclick="renPl()">Renomear</button><button class="btn g x" onclick="delPl()">Excluir playlist</button></div>'+h}
 else if(tab=='pl'){h=pl.map(function(p,n){return grow(n,p.name,p.ids.length+' músicas',IC_PL)}).join('')+'<div class="r" onclick="newPl()"><div class="th" style="color:var(--ac)">'+IC_PLUS+'</div><div class="n"><b style="color:var(--ac)">Nova playlist</b></div></div>'}
 else if(tab=='al'){h=ALB.map(function(n,k){return grow('al:'+k,n,dl('al:'+k).length+' músicas',IC_DISC)}).join('')||'<div class="em">Nenhum álbum encontrado.</div>'}
@@ -320,6 +323,25 @@ P.search({query:q}).then(function(r){
 ytRes=(r.items||[]).filter(function(x){return x&&x.kind=='video'&&x.url});ytQ=q;
 st.style.display='none';$('pn').style.display='none';view={k:'ytq'};R();
 if(!ytRes.length)alert('Nada encontrado para "'+q+'"')}).catch(function(e){st.style.display='none';alert('Erro na busca: '+((e&&e.message)||e))})}
+/* ===== Playlists do YouTube: suas mais ouvidas + charts ===== */
+/* todo = [{q,name,artist,yt,dur,thumb}] para buscar uma a uma; {q,take:N} pega N resultados de uma busca */
+function ytBuild(title,todo){var P=getP();
+if(!P||!isNat()){alert('A busca no YouTube funciona só no app instalado.');return}
+var out=[],i=0,bar=$('dlbar');
+function done(){bar.style.display='none';
+ if(!out.length){alert('Nada encontrado no YouTube.');return}
+ ytRes=out;ytQ=title;view={k:'ytq'};Q='';$('qi').value='';$('pn').style.display='none';R();scrollTo(0,0)}
+function step(){if(i>=todo.length){done();return}
+ var it=todo[i++];bar.style.display='block';bar.textContent='Montando playlist… '+i+'/'+todo.length;
+ if(it.yt){out.push({title:it.name,url:'https://www.youtube.com/watch?v='+it.yt,kind:'video',uploader:it.artist||'YouTube',duration:Math.round((it.dur||0)/1000),thumb:it.thumb||''});setTimeout(step,0);return}
+ P.search({query:it.q}).then(function(r){var xs=((r&&r.items)||[]).filter(function(x){return x&&x.kind=='video'&&x.url});
+  if(it.take)out=out.concat(xs.slice(0,it.take));else if(xs.length)out.push(xs[0]);step()}).catch(function(){step()})}
+step()}
+function ytTopMine(){var ids=Object.keys(plays).filter(function(id){return plays[id]>0}).sort(function(a,b){return plays[b]-plays[a]});
+var todo=[];ids.forEach(function(id){var i=byId(id);if(i>=0&&todo.length<8){var t=tr[i];todo.push({q:(t.name+' '+(t.artist||'')).trim(),name:t.name,artist:t.artist,yt:t.yt,dur:t.dur,thumb:t.thumb})}});
+if(!todo.length){alert('Suas músicas ainda não têm reproduções registradas.');return}
+ytBuild('Suas mais ouvidas',todo)}
+function ytCharts(){ytBuild('Charts global',[{q:'as mais tocadas hoje',take:20}])}
 function vidOf(u){var m=String(u||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null}
 function ytRow(x,n){var d=x.duration>0?fm(x.duration):'';var th='<div class="th">'+(x.thumb?'<img src="'+esc(x.thumb)+'" alt="" loading="lazy" onerror="this.remove()">':IC_MUSIC)+'</div>';return '<div class="r">'+th+'<div class="n" onclick="ytPlay('+n+')" style="cursor:pointer"><b>'+esc(x.title||'')+'</b><small>'+esc(x.uploader||'YouTube')+(d?' · '+d:'')+'</small></div><button class="ib" onclick="ytPlay('+n+')" title="Tocar online">'+IC_PLAY+'</button><button class="ib" onclick="ytDl('+n+')" title="Baixar">'+IC_DL+'</button></div>'}
 function ytPlay(n){var x=ytRes[n];if(!x)return;var v=vidOf(x.url);if(!v){alert('Só vídeos podem ser tocados.');return}
@@ -497,6 +519,13 @@ $('cnt').textContent=(queue.indexOf(cur)+1)+'/'+queue.length;$('art').style.visi
 $('mp').innerHTML=$('pb').innerHTML=on?IC_PAUSE:IC_PLAY;
 $('sh').className=opt.sh?'ib on':'ib';$('rp').className='ib'+(opt.rp?' on':'')+(opt.rp==2?' one':'');$('lk').innerHTML=lk?IC_HEART_F:IC_HEART_O;$('lk').className='ib'+(lk?' on':'')+($('lk').classList.contains('pop')?' pop':'');$('lk').title=lk?'Curtido':'Curtir';document.body.classList.toggle('playing',on)}
 function openFP(){$('fp').style.display='flex';document.body.classList.add('fpo')}function closeFP(){$('fp').style.display='none';document.body.classList.remove('fpo')}
+/* ===== Gesto no player: deslizar esq = proxima, dir = anterior ===== */
+(function(){var fp=$('fp'),x0=0,y0=0,t0=0,st=0;
+fp.addEventListener('touchstart',function(e){var el=e.target;if(el&&el.closest&&el.closest('button,input,a')){st=0;return}var c=e.touches[0];if(!c)return;x0=c.clientX;y0=c.clientY;t0=Date.now();st=1},{passive:true});
+fp.addEventListener('touchmove',function(e){if(st<1)return;var c=e.touches[0];if(!c)return;var dx=c.clientX-x0,dy=c.clientY-y0;
+if(Math.abs(dx)>20&&Math.abs(dx)>Math.abs(dy)*1.4)st=2;else if(Math.abs(dy)>20)st=0},{passive:true});
+fp.addEventListener('touchend',function(e){if(st==2){var c=e.changedTouches[0],dx=c?c.clientX-x0:0;
+if(Math.abs(dx)>=55&&Date.now()-t0<800){if(dx<0)next();else prev()}}st=0},{passive:true});})();
 /* ===== Skins da tela de reprodução ===== */
 var SKINS=['neon','hud','glass'],SKIN_NAME={neon:'Neon Cyber',hud:'Cristal Líquido',glass:'Glass Orbit'};
 var skin='neon';try{var _s=localStorage.getItem('skin');if(SKINS.indexOf(_s)>=0)skin=_s}catch(e){}
