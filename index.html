@@ -89,6 +89,7 @@ body.playing .r.ln.on .eqb i:nth-child(3){animation-delay:.5s}
 .pl-act{display:flex;gap:8px;margin-bottom:12px}
 .pl-act .btn{padding:9px 15px;font-size:13.5px;border-radius:9px}
 .pl-act .btn.x{background:none;color:#ff5555;border:1px solid rgba(255,85,85,.4)}
+.pl-act .ytot{align-self:center;font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:6px}
 .stat{background:var(--rowbg);border:1px solid var(--rowbd);border-radius:10px;padding:12px 14px;min-width:0}
 .stat b{display:block;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -258,6 +259,11 @@ function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp
 try{var d=JSON.parse(localStorage.getItem('d2')||'{}');tr=d.yt||[];pl=d.pl||[];likes=d.likes||[];plays=d.plays||{};recent=d.recent||[];sort=d.sort||'def'}catch(e){}
 function save(){try{localStorage.setItem('d2',JSON.stringify({yt:tr.filter(function(t){return t.yt||t.dev||t.dl}),pl:pl,likes:likes,plays:plays,recent:recent,sort:sort}))}catch(e){}}
 function fm(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+/* Tempo total legivel: '1h54', '42min', '35s' */
+function ftot(s){s=Math.round(s||0);var h=Math.floor(s/3600),m=Math.floor((s%3600)/60);
+if(h)return h+'h'+('0'+m).slice(-2);if(m)return m+'min';return Math.max(1,Math.floor(s))+'s'}
+/* Soma das duracoes (em ms) de uma lista de indices da biblioteca */
+function sumMs(l){var t=0;l.forEach(function(i){t+=(tr[i].dur||0)});return t/1000}
 function byId(id){for(var i=0;i<tr.length;i++)if(tr[i].id==id)return i;return -1}
 function uq(k){var m={};tr.forEach(function(t){if(t[k])m[t[k]]=1});return Object.keys(m).sort(function(a,b){return a.localeCompare(b)})}
 function dl(k){var r=[];if(typeof k=='string'&&(k.slice(0,3)=='al:'||k.slice(0,3)=='ar:')){var f=k.slice(0,2)=='al'?'album':'artist',nm=(f=='album'?ALB:ART)[+k.slice(3)];tr.forEach(function(t,i){if(t[f]==nm)r.push(i)});return r}
@@ -293,13 +299,13 @@ else if(tab=='top')list=dl('all').filter(function(i){return plays[tr[i].id]>0}).
 else if(tab=='dl')list=dl('all').filter(function(i){return tr[i].dl&&tr[i].path});
 if(det&&view.k=='ytq'){var yql=Q.toLowerCase();var yr=ytRes.map(function(x,n){return [x,n]}).filter(function(p){return !yql||((p[0].title||'')+' '+(p[0].uploader||'')).toLowerCase().indexOf(yql)>=0});
 h=yr.map(function(p){return ytRow(p[0],p[1])}).join('')||'<div class="em">Nada encontrado.</div>';$('ttl').textContent='YouTube · '+ytQ;
-h='<div class="pl-act"><button class="btn" onclick="ytDlAll()">'+IC_DL+' Baixar tudo ('+ytRes.length+')</button></div>'+h}
+h='<div class="pl-act"><button class="btn" onclick="ytDlAll()">'+IC_DL+' Baixar tudo ('+ytRes.length+')</button><span class="ytot">'+ytRes.length+' música'+(ytRes.length==1?'':'s')+' · '+ftot(ytRes.reduce(function(a,x){return a+(x.duration>0?x.duration:0)},0))+'</span></div>'+h}
 else if(!det&&tab=='songs'&&!Q){list=srtOf(list);vis=list;h=list.length?homeH()+list.map(rowN).join('')+statH():'<div class="em">Nenhuma música ainda. Toque no + no topo e depois em Buscar músicas do aparelho.</div>'}
 else if(list){var q=Q.toLowerCase();if(q)list=list.filter(function(i){var t=tr[i];return (t.name+' '+(t.artist||'')+' '+(t.album||'')).toLowerCase().indexOf(q)>=0});if(!det&&(tab=='songs'||tab=='dl'))list=srtOf(list);vis=list;h=list.map(row).join('');
 if(!h&&!dls.length)h='<div class="em">'+(tab=='top'&&!det?'Toque em músicas para ver as mais tocadas.':tab=='dl'&&!det?'Nenhuma música baixada ainda. Toque no + e em Baixar do YouTube.':tab=='liked'&&!det?'Nada por aqui.':tr.length?'Nada por aqui.':'Nenhuma música ainda. Toque no + no topo e depois em Buscar músicas do aparelho.')+'</div>';
 if(!det&&tab=='dl'){if(list.length)h='<div class="shf-h">Baixadas<span class="srt" onclick="cycleSort()">'+(SORTN[sort]||'Padrão')+' ▾</span></div>'+h;
  if(dls.length)h='<div class="shf-h">Baixando agora</div>'+dls.map(dRow).join('')+h}
-if(det&&typeof view.k=='number')h='<div class="pl-act"><button class="btn g" onclick="renPl()">Renomear</button><button class="btn g x" onclick="delPl()">Excluir playlist</button></div>'+h}
+if(det&&typeof view.k=='number')h='<div class="pl-act"><button class="btn g" onclick="renPl()">Renomear</button><button class="btn g x" onclick="delPl()">Excluir playlist</button><span class="ytot">'+list.length+' música'+(list.length==1?'':'s')+' · '+ftot(sumMs(list))+'</span></div>'+h}
 else if(tab=='pl'){h=pl.map(function(p,n){return grow(n,p.name,p.ids.length+' músicas',IC_PL)}).join('')+'<div class="r" onclick="newPl()"><div class="th" style="color:var(--ac)">'+IC_PLUS+'</div><div class="n"><b style="color:var(--ac)">Nova playlist</b></div></div>'}
 else if(tab=='al'){h=ALB.map(function(n,k){return grow('al:'+k,n,dl('al:'+k).length+' músicas',IC_DISC)}).join('')||'<div class="em">Nenhum álbum encontrado.</div>'}
 else{h=ART.map(function(n,k){return grow('ar:'+k,n,dl('ar:'+k).length+' músicas',IC_USER)}).join('')||'<div class="em">Nenhum artista encontrado.</div>'}
@@ -374,21 +380,22 @@ function ytTopMine(){var ids=Object.keys(plays).filter(function(id){return plays
 var todo=[];ids.forEach(function(id){var i=byId(id);if(i>=0&&todo.length<8){var t=tr[i];todo.push({q:(t.name+' '+(t.artist||'')).trim(),name:t.name,artist:t.artist,yt:t.yt,dur:t.dur,thumb:t.thumb})}});
 if(!todo.length){alert('Suas músicas ainda não têm reproduções registradas.');return}
 ytBuild('Suas mais ouvidas',todo)}
-function ytCharts(){ytBuild('Charts global',[{q:'as mais tocadas hoje',take:20},{q:'musicas em alta hoje',take:20},{q:'top 50 global',take:20},{q:'mais ouvidas hoje',take:20}])}
-/* ===== Playlists por genero ===== */
-var GENRES=[['Funk BR',['funk brasileiro mais tocadas','funk do ano mais ouvido']],
-['Sertanejo',['sertanejo mais tocadas','sertanejo universitário mais tocado']],
-['Brega',['brega mais tocado','tecnobrega mais tocado']],
-['Pagode',['pagode mais tocado','samba pagode mais tocado']],
-['Axé',['axé mais tocado','axé carnaval mais tocado']],
-['Rap/Rock nacional',['rap nacional mais tocado','rock brasileiro mais tocado']],
-['Gospel',['gospel mais tocado','música evangélica mais tocada']]];
+function ytCharts(){var YR=new Date().getFullYear();ytBuild('Charts global',[{q:'lançamentos da semana música '+YR,take:20},{q:'as mais tocadas hoje',take:20},{q:'musicas em alta hoje',take:20},{q:'top 50 global',take:20}])}
+/* ===== Playlists por genero (novidades primeiro) ===== */
+var YR=new Date().getFullYear();
+var GENRES=[['Funk BR',['funk brasileiro novidades '+YR,'funk brasileiro mais tocadas','funk do ano mais ouvido']],
+['Sertanejo',['sertanejo novidades '+YR,'sertanejo mais tocadas','sertanejo universitário mais tocado']],
+['Brega',['brega novidades '+YR,'brega mais tocado','tecnobrega mais tocado']],
+['Pagode',['pagode novidades '+YR,'pagode mais tocado','samba pagode mais tocado']],
+['Axé',['axé novidades '+YR,'axé mais tocado','axé carnaval mais tocado']],
+['Rap/Rock nacional',['rap nacional novidades '+YR,'rap nacional mais tocado','rock brasileiro mais tocado']],
+['Gospel',['gospel novidades '+YR,'gospel mais tocado','música evangélica mais tocada']]];
 function ytGenre(n){var g=GENRES[n];if(!g)return;ytBuild(g[0],g[1].map(function(q){return {q:q,take:15}}))}
 /* ===== Playlists de cantores ===== */
 var SINGERS=['Rey Vaqueiro','Wesley Safadão','Jorge & Mateus','Marília Mendonça','Henrique & Juliano','Ana Castela','Diego & Victor Hugo','Ferrugem','Resenha dos amigos'];
 try{var exS=JSON.parse(localStorage.getItem('singers')||'[]');if(exS&&exS.length)SINGERS=SINGERS.concat(exS)}catch(e){}
 function ytSinger(n){var s=SINGERS[n];if(!s)return;
- var qs=s=='Resenha dos amigos'?[s+' pagode forró piseiro festa',s+' música para curtir']:[s+' playlist',s+' mais tocadas'];
+ var qs=s=='Resenha dos amigos'?[s+' novidades '+YR,s+' pagode forró piseiro festa',s+' música para curtir']:[s+' novidades '+YR,s+' playlist',s+' mais tocadas'];
  ytBuild(s,qs.map(function(q){return {q:q,take:15}}))}
 function addSinger(){var n=(window.prompt('Nome do cantor:')||'').trim();if(!n)return;
  try{var a=JSON.parse(localStorage.getItem('singers')||'[]');a.push(n);localStorage.setItem('singers',JSON.stringify(a))}catch(e){}
