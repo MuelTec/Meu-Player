@@ -383,8 +383,14 @@ function step(){if(i>=todo.length){done();return}
  var it=todo[i++];bar.style.display='block';bar.textContent='Montando playlist… '+i+'/'+todo.length;
  if(it.yt){out.push({title:it.name,url:'https://www.youtube.com/watch?v='+it.yt,kind:'video',uploader:it.artist||'YouTube',duration:Math.round((it.dur||0)/1000),thumb:it.thumb||''});setTimeout(step,0);return}
  P.search({query:it.q}).then(function(r){var xs=((r&&r.items)||[]).filter(function(x){return x&&x.kind=='video'&&x.url});
-  if(it.take)out=out.concat(xs.slice(0,it.take));else if(xs.length)out.push(bestOf(xs,it));step()}).catch(function(){step()})}
+  if(it.take){var ys=xs.filter(okSong);if(!ys.length)ys=xs;out=out.concat(ys.slice(0,it.take))}
+  else if(xs.length){var ys2=xs.filter(okSong);out.push(bestOf(ys2.length?ys2:xs,it))}step()}).catch(function(){step()})}
 step()}
+/* Resultado que e CD/album completo ou mix longo: nao serve pra pular musicas */
+function okSong(x){var t=String(x.title||'').toLowerCase();
+ if(/completo|cd\b|álbum|album\b|\bmix\b|playlist completa|horas? de música|megamix|set completo/.test(t))return false;
+ if((x.duration||0)>900)return false;
+ return true}
 /* Escolhe o resultado que mais casa com a faixa (evita resposta aleatoria do YouTube) */
 function bestOf(xs,it){var toks=function(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(function(w){return w.length>2})};
 var want=toks((it.name||'')+' '+(it.artist||''));if(!want.length)return xs[0];
@@ -397,20 +403,20 @@ ytBuild('Suas mais ouvidas',todo)}
 function ytCharts(){var YR=new Date().getFullYear();ytBuild('Charts global',[{q:'lançamentos da semana música '+YR,take:20},{q:'as mais tocadas hoje',take:20},{q:'musicas em alta hoje',take:20},{q:'top 50 global',take:20}])}
 /* ===== Playlists por genero (novidades primeiro) ===== */
 var YR=new Date().getFullYear();
-var GENRES=[['Funk BR',['funk brasileiro novidades '+YR,'funk brasileiro mais tocadas','funk do ano mais ouvido']],
-['Sertanejo',['sertanejo novidades '+YR,'sertanejo mais tocadas','sertanejo universitário mais tocado']],
-['Brega',['brega novidades '+YR,'brega mais tocado','tecnobrega mais tocado']],
-['Pagode',['pagode novidades '+YR,'pagode mais tocado','samba pagode mais tocado']],
-['Axé',['axé novidades '+YR,'axé mais tocado','axé carnaval mais tocado']],
-['Rap/Rock nacional',['rap nacional novidades '+YR,'rap nacional mais tocado','rock brasileiro mais tocado']],
-['Gospel',['gospel novidades '+YR,'gospel mais tocado','música evangélica mais tocada']]];
-function ytGenre(n){var g=GENRES[n];if(!g)return;ytBuild(g[0],g[1].map(function(q){return {q:q,take:15}}))}
+var GENRES=[['Funk BR',['funk brasileiro novidades '+YR,'funk brasileiro clipes oficiais','funk brasileiro mais tocadas']],
+['Sertanejo',['sertanejo novidades '+YR,'sertanejo clipes oficiais','sertanejo mais tocadas']],
+['Brega',['brega novidades '+YR,'brega clipes oficiais','brega mais tocado']],
+['Pagode',['pagode novidades '+YR,'pagode clipes oficiais','pagode mais tocado']],
+['Axé',['axé novidades '+YR,'axé clipes oficiais','axé mais tocado']],
+['Rap/Rock nacional',['rap nacional novidades '+YR,'rap nacional clipes oficiais','rock brasileiro mais tocado']],
+['Gospel',['gospel novidades '+YR,'gospel clipes oficiais','música evangélica mais tocada']]];
+function ytGenre(n){var g=GENRES[n];if(!g)return;ytBuild(g[0],g[1].map(function(q){return {q:q,take:20}}))}
 /* ===== Playlists de cantores ===== */
 var SINGERS=['Rey Vaqueiro','Wesley Safadão','Jorge & Mateus','Marília Mendonça','Henrique & Juliano','Ana Castela','Diego & Victor Hugo','Ferrugem','Resenha dos amigos'];
 try{var exS=JSON.parse(localStorage.getItem('singers')||'[]');if(exS&&exS.length)SINGERS=SINGERS.concat(exS)}catch(e){}
 function ytSinger(n){var s=SINGERS[n];if(!s)return;
- var qs=s=='Resenha dos amigos'?[s+' novidades '+YR,s+' pagode forró piseiro festa',s+' música para curtir']:[s+' novidades '+YR,s+' playlist',s+' mais tocadas'];
- ytBuild(s,qs.map(function(q){return {q:q,take:15}}))}
+ var qs=s=='Resenha dos amigos'?[s+' novidades '+YR,s+' clipes oficiais',s+' pagode forró piseiro']: [s+' novidades '+YR,s+' clipes oficiais',s+' músicas mais tocadas'];
+ ytBuild(s,qs.map(function(q){return {q:q,take:20}}))}
 function addSinger(){var n=(window.prompt('Nome do cantor:')||'').trim();if(!n)return;
  try{var a=JSON.parse(localStorage.getItem('singers')||'[]');a.push(n);localStorage.setItem('singers',JSON.stringify(a))}catch(e){}
  SINGERS.push(n);R();toast('Cantor adicionado: '+n)}
