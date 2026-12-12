@@ -293,7 +293,8 @@ if(ALB.length){h+='<div class="shf-h">Seus álbuns</div><div class="rail">'+ALB.
 if(ART.length){h+='<div class="shf-h">Seus artistas</div><div class="rail">'+ART.map(function(nm,k){var l=dl('ar:'+k),ix=l[0];var th=ix>=0?cov(tr[ix]):grTH(nm,IC_USER);return cd(th,nm,l.length+' músicas','open_(\'ar:'+k+'\')')}).join('')+'</div>'}
 h+='<div class="shf-h">No YouTube</div><div class="rail">'+cd(grTH('Mais ouvidas',IC_PLAY),'Suas mais ouvidas','Suas top tocadas','ytTopMine()')+cd(grTH('Charts',IC_MUSIC),'Charts global','As mais tocadas agora','ytCharts()')+'</div>';
 h+='<div class="shf-h">Gêneros</div><div class="rail">'+GENRES.map(function(g,n){return cd(grTH(g[0],IC_MUSIC),g[0],'Playlist do YouTube','ytGenre('+n+')')}).join('')+'</div>';
-h+='<div class="shf-h">Cantores</div><div class="rail">'+SINGERS.map(function(s,n){return cd(grTH(s,IC_USER),s,'Playlist do YouTube','ytSinger('+n+')')}).join('')+cd(grTH('Adicionar',IC_PLUS),'Adicionar','Novo cantor','addSinger()')+'</div>';
+h+='<div class="shf-h">Cantores</div><div class="rail">'+SINGERS.map(function(s,n){return cd(grTH(s,IC_USER),s,'Álbuns e músicas','singerAlbums('+n+')')}).join('')+cd(grTH('Adicionar',IC_PLUS),'Adicionar','Novo cantor','addSinger()')+'</div>';
+h+='<div class="shf-h">Álbuns</div><div class="rail">'+cd(grTH('Novo álbum',IC_PLUS),'Novo álbum','Digitar artista + álbum','askAlbum(\'\')')+ALBS.map(function(a,i){return cd(grTH(a.q,IC_DISC),a.q,'Álbum do YouTube','ytAlbumIdx('+i+')')}).join('')+'</div>';
 return h+'<div class="shf-h">Suas músicas<span class="srt" onclick="cycleSort()">'+(SORTN[sort]||'Padrão')+' ▾</span></div>'}
 function R(){var det=view.k!==null,h='',list=null;ALB=uq('album');ART=uq('artist');
 $('bk').style.visibility=det?'visible':'hidden';$('hdr').className=det?'':'home';$('ttl').textContent=det?vt():greet();$('tabs').style.display=det?'none':'flex';
@@ -420,6 +421,39 @@ function ytSinger(n){var s=SINGERS[n];if(!s)return;
 function addSinger(){var n=(window.prompt('Nome do cantor:')||'').trim();if(!n)return;
  try{var a=JSON.parse(localStorage.getItem('singers')||'[]');a.push(n);localStorage.setItem('singers',JSON.stringify(a))}catch(e){}
  SINGERS.push(n);R();toast('Cantor adicionado: '+n)}
+/* ===== Álbuns (CDs) abertos como lista de musicas individuais ===== */
+var ALBS=[];try{ALBS=JSON.parse(localStorage.getItem('albums')||'[]')||[]}catch(e){}
+function saveAlbs(){try{localStorage.setItem('albums',JSON.stringify(ALBS))}catch(e){}}
+function ytAlbum(q){q=String(q||'').trim();if(!q)return;
+ ALBS=ALBS.filter(function(a){return String(a.q).toLowerCase()!=q.toLowerCase()});ALBS.unshift({q:q});ALBS=ALBS.slice(0,12);saveAlbs();R();
+ ytBuild(q,[{q:q,take:20},{q:q+' música',take:20},{q:q+' clipe',take:20}])}
+function ytAlbumIdx(i){var a=ALBS[i];if(a)ytAlbum(a.q)}
+function askAlbum(def){var n=window.prompt('Nome do álbum (artista + álbum):',def||'');if(n==null)return;n=String(n).trim();if(!n)return;ytAlbum(n)}
+/* Extrai o nome do album de titulos tipo "Fulano - Meu Album Ao Vivo Completo" */
+function albumName(title,artist){var raw=String(title||'');
+ if(!/álbum|album|cd\b|disco|discografia/i.test(raw))return null;   /* so de titulos que falam de album */
+ var t=raw;
+ try{t=t.replace(new RegExp(String(artist).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig'),' ')}catch(e){}
+ t=t.replace(/\([^)]*\)|\[[^\]]*\]/g,' ');
+ t=t.replace(/álbum completo|cd completo|disco completo|full album|discografia|ao vivo|clipe oficial|versão oficial|oficial|hd|4k|full|total|megamix|integral|faixa/gi,' ');
+ t=t.replace(/[-–—|•·_:]/g,' ');t=t.replace(/\s+/g,' ').trim();
+ if(t.length<3||t.length>40)return null;
+ if(/^\d+$/.test(t))return null;
+ var ar=String(artist||'').toLowerCase().replace(/\s+/g,' ').trim();
+ if(ar&&t.toLowerCase()==ar)return null;
+ return t}
+/* No card do cantor: procura os albuns dele e deixa escolher */
+var _sAlb=[],_sName='',_sIdx=-1;
+function singerAlbums(n){var s=SINGERS[n];if(!s)return;_sName=s;_sIdx=n;
+ var P=getP();if(!P||!isNat()){askAlbum(s+' ');return}
+ var st=$('dlbar');st.style.display='block';st.textContent='Procurando álbuns de '+s+'…';
+ Promise.all([P.search({query:s+' álbum completo'}),P.search({query:s+' discografia'})]).then(function(rs){
+  var got=[];rs.forEach(function(r){((r&&r.items)||[]).forEach(function(x){var nm=x&&x.title?albumName(x.title,s):null;if(nm&&got.indexOf(nm)<0)got.push(nm)})});
+  st.style.display='none';
+  if(!got.length){askAlbum(s+' ');return}
+  _sAlb=got.slice(0,12);
+  showSheet('<div class="sh-title">Álbuns de '+esc(s)+'</div><div class="sh-list"><div class="sh-item" onclick="closeSheet();ytSinger(_sIdx)"><span>Todas as músicas</span></div>'+_sAlb.map(function(a,i){return '<div class="sh-item" onclick="closeSheet();ytAlbum(_sAlb['+i+'])"><span>'+esc(a)+'</span></div>'}).join('')+'<div class="sh-item" onclick="closeSheet();askAlbum(_sName+\' \')"><span>Outro álbum…</span></div><div class="sh-item" onclick="closeSheet()"><span>Cancelar</span></div></div>')
+ }).catch(function(){st.style.display='none';askAlbum(s+' ')})}
 /* Baixa todas as musicas da playlist do YouTube (uma a uma, sem tocar) */
 function ytDlAll(){var P=getP();if(!P||!isNat()){alert('O download funciona só no app instalado.');return}
 var pend=[];ytRes.forEach(function(x){var v=vidOf(x.url);if(v&&byId('g'+v)<0)pend.push({v:v,fb:x})});
