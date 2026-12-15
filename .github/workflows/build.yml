@@ -21,6 +21,17 @@ jobs:
         run: sed -i "s/APP_VER='__VER__'/APP_VER='${{ github.run_number }}'/" index.html
       - run: npm install
       - run: bash setup.sh
+      - name: Keystore fixo (assinatura igual em todo build -> atualizacao instala por cima)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$KS_B64" | base64 -d > "$HOME/.android/debug.keystore"
+            echo "keystore instalado (assinatura fixa)"
+          else
+            echo "::warning::ANDROID_KEYSTORE_B64 ausente - build usara keystore novo (atualizacao automatica nao vai funcionar)"
+          fi
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
