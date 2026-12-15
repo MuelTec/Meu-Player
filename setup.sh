@@ -7,11 +7,12 @@ echo '{"appId":"com.meuplayer.app","appName":"Meu Player","webDir":"www"}' > cap
 npx cap add android
 D=$(dirname "$(find android/app/src/main/java -name MainActivity.java | head -n 1)")
 echo "Pasta do app: $D"
-cp MusicLibraryPlugin.java YouTubeDownloadPlugin.java MediaNotificationPlugin.java UpdaterPlugin.java PlaybackService.java MainActivity.java "$D/"
+cp MusicLibraryPlugin.java YouTubeDownloadPlugin.java MediaNotificationPlugin.java UpdaterPlugin.java DownloadService.java PlaybackService.java MainActivity.java "$D/"
 grep -q registerPlugin "$D/MainActivity.java"
 grep -q YouTubeDownloadPlugin "$D/MainActivity.java"
 grep -q MediaNotificationPlugin "$D/MainActivity.java"
 grep -q UpdaterPlugin "$D/MainActivity.java"
+grep -q "class DownloadService" "$D/DownloadService.java"
 # NewPipeExtractor (download do YouTube) + core library desugaring (minSdk < 33)
 BG=android/build.gradle
 grep -q jitpack "$BG" || printf '\nallprojects {\n    repositories {\n        maven { url "https://jitpack.io" }\n    }\n}\n' >> "$BG"
@@ -30,6 +31,26 @@ grep foregroundServiceType "$M"
 # Atualizador: instalar APK baixado (Android 8+ exige a permissao REQUEST_INSTALL_PACKAGES)
 grep -q REQUEST_INSTALL_PACKAGES "$M" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />#' "$M"
 grep REQUEST_INSTALL_PACKAGES "$M"
+# Downloads em segundo plano: servico em primeiro plano (dataSync) + wake lock
+grep -q 'android.permission.WAKE_LOCK' "$M" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.WAKE_LOCK" />#' "$M"
+grep -q 'android.permission.FOREGROUND_SERVICE" />' "$M" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />#' "$M"
+grep -q FOREGROUND_SERVICE_DATA_SYNC "$M" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />#' "$M"
+grep -q '\.DownloadService' "$M" || sed -i 's#</application>#    <service android:name=".DownloadService" android:exported="false" android:foregroundServiceType="dataSync" />\n</application>#' "$M"
+grep -q DownloadService "$M"
+# FileProvider: o template do Capacitor NAO traz, e o atualizador precisa dele
+grep -q "FILE_PROVIDER_PATHS" "$M" || sed -i 's#</application>#    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"></meta-data></provider>\n</application>#' "$M"
+grep FILE_PROVIDER_PATHS "$M"
+mkdir -p android/app/src/main/res/xml
+if [ ! -f android/app/src/main/res/xml/file_paths.xml ]; then
+cat > android/app/src/main/res/xml/file_paths.xml <<'XMLEOF'
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="my_cache_images" path="." />
+    <files-path name="music" path="music/" />
+</paths>
+XMLEOF
+fi
+grep -q cache-path android/app/src/main/res/xml/file_paths.xml
 pip install pillow
 python3 make_icons.py
 npx cap sync android

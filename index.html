@@ -358,7 +358,32 @@ var it={id:'g'+v,name:(fb&&fb.title)||('YouTube · '+v),artist:(fb&&(fb.uploader
 return P.download({url:'https://www.youtube.com/watch?v='+v}).then(function(r){
  it.name=r.title||it.name;it.artist=r.uploader||it.artist;it.thumb=r.thumb||it.thumb;it.pct=100;
  tr.push({id:'g'+v,name:it.name,artist:it.artist,album:'YouTube',dur:(r.duration||0)*1000,dl:1,path:r.path,thumb:it.thumb});
- autoPlArt();save();dropDl(it);R();return it},function(e){dropDl(it);R();throw e})}
+ autoPlArt();save();dropDl(it);R();ackDl(P,v);return it},function(e){dropDl(it);R();throw e})}
+function ackDl(P,vid){try{var a=P&&P.ack&&P.ack({vid:vid});if(a&&a.catch)a.catch(function(){})}catch(e){}}
+/* Retomada: importa downloads concluidos com o app fechado e refaz os interrompidos */
+var syncingDl=false;
+function syncDownloads(){
+ var P=getP();if(!P||!isNat()||syncingDl||!P.pending)return;
+ syncingDl=true;
+ P.pending().then(function(r){
+  var items=(r&&r.items)||[],n=0;
+  for(var i=0;i<items.length;i++){var x=items[i];if(!x||!x.vid)continue;
+   if(x.state=='done'){
+    if(byId('g'+x.vid)<0){
+     tr.push({id:'g'+x.vid,name:x.title||('YouTube · '+x.vid),artist:x.uploader||'YouTube',album:'YouTube',dur:(x.duration||0)*1000,dl:1,path:x.path,thumb:x.thumb||''});
+     n++;
+    }
+    ackDl(P,x.vid);
+   }else if(x.state=='todo'){
+    if(byId('g'+x.vid)>=0){ackDl(P,x.vid);continue}
+    if(dls.some(function(d){return d.id=='g'+x.vid}))continue;   /* ja esta baixando agora */
+    n++;
+    var pr=dlStart(x.vid,{title:x.title,uploader:x.uploader,thumb:x.thumb});if(pr&&pr.catch)pr.catch(function(){});
+   }
+  }
+  if(n){autoPlArt();save();R()}
+ }).catch(function(){}).then(function(){syncingDl=false})
+}
 function doDl(u,fb){var m=String(u||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);if(!m){alert('Link inválido');return}
 var v=m[1];if(byId('g'+v)>=0){alert('Essa música já está na biblioteca.');return}
 var P=getP();if(!P||!isNat()){alert('O download funciona só no app instalado.');return}
@@ -748,7 +773,12 @@ all.forEach(function(x){if(!x.path)return;var id='d'+x.id,ar=x.artist&&x.artist!
 if(i<0){tr.push({id:id,name:x.title||'Sem título',artist:ar,album:al,dur:x.duration,dev:1,path:x.path,art:x.art||''});n++}else{var t=tr[i];t.name=x.title||t.name;t.artist=ar;t.album=al;t.dur=x.duration;t.path=x.path;if(x.art)t.art=x.art}});
 tr=tr.filter(function(t){return !t.dev||set[t.id]});cur=cid?byId(cid):-1;autoPlArt();save();$('pn').style.display='none';R();if(!silent)alert(n+' músicas adicionadas ('+all.length+' no aparelho)')}).catch(function(e){if(!silent)alert('Não foi possível ler as músicas: '+((e&&e.message)||e))})}
 setSkin(skin,1);
-autoPlArt();applySpd();setSLP();R();if(isNat())scanDev(true);
+autoPlArt();applySpd();setSLP();R();
+/* App aberto: busca musicas do aparelho e retoma downloads pendentes */
+if(isNat()){scanDev(true);setTimeout(syncDownloads,2500)}
+/* Volta pro app (tela destravada / troca de janela): confere a fila de downloads */
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncDownloads()});
+window.addEventListener('focus',syncDownloads);
 try{var ub=$('updbtn');if(ub)ub.textContent='Checar atualização (v'+APP_VER+')'}catch(e){}
 /* Abre o app em modo nativo: consulta o GitHub e avisa se tem versao nova */
 if(isNat())setTimeout(function(){checkUpdate(false)},4000);
