@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MusicLibraryPlugin.class);
         registerPlugin(YouTubeDownloadPlugin.class);
         registerPlugin(MediaNotificationPlugin.class);
+        registerPlugin(UpdaterPlugin.class);
         super.onCreate(savedInstanceState);
     }
 
