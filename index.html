@@ -526,6 +526,25 @@ function doUpdate(){
  closeSheet();
  var P=getUP();if(!P||!P.install){toast('A atualização só funciona no app instalado');return}
  var st=$('dlbar');st.style.display='block';st.textContent='Baixando atualização…0%';
+ var sub=null;
+ function done(ok,msg){
+  if(sub&&sub.remove){try{sub.remove()}catch(e){}} sub=null;
+  st.style.display='none';
+  if(ok){try{localStorage.setItem('updSkip',UPD.tag)}catch(e){}}
+  toast(msg)
+ }
+ if(P.download){
+  /* Caminho NATIVO: o fetch do WebView nao consegue baixar o APK do GitHub
+     (a resposta nao traz Access-Control-Allow-Origin -> "failed to fetch") */
+  try{var h=P.addListener&&P.addListener('progress',function(s){st.textContent='Baixando atualização…'+((s&&s.percent)||0)+'%'});if(h&&h.then)h.then(function(x){sub=x})}catch(e){}
+  P.download({url:UPD.url}).then(function(){
+   st.textContent='Instalando…';
+   return P.install({})
+  }).then(function(){done(true,'Confirme a instalação no Android')})
+    .catch(function(e){done(false,'Falha na atualização: '+((e&&e.message)||e))});
+  return;
+ }
+ /* Fallback so pra teste no navegador: fetch + base64 */
  fetch(UPD.url).then(function(r){if(!r.ok)throw new Error('http '+r.status);
   var tot=parseInt(r.headers.get('content-length')||'0',10),got=0;
   if(!r.body||!r.body.getReader)return r.arrayBuffer().then(function(b){return new Uint8Array(b)});
@@ -537,10 +556,9 @@ function doUpdate(){
    return loop()})})()
  }).then(function(u8){
   st.textContent='Instalando…';
-  if(!P.install)throw new Error('plugin Updater ausente');
   return P.install({b64:toB64(u8)})
- }).then(function(){st.style.display='none';try{localStorage.setItem('updSkip',UPD.tag)}catch(e){}toast('Confirme a instalação no Android')})
- .catch(function(e){st.style.display='none';toast('Falha na atualização: '+((e&&e.message)||e))})
+ }).then(function(){done(true,'Confirme a instalação no Android')})
+ .catch(function(e){done(false,'Falha na atualização: '+((e&&e.message)||e))})
 }
 
 function newPl(i){pendingPlI=(typeof i=='number'&&i>=0)?i:-1;showSheet('<div class="sh-title">Nova playlist</div><input id="pl-nm" type="text" placeholder="Nome da playlist" maxlength="60"><div class="sh-list" style="margin-top:10px"><div class="sh-item" onclick="doNewPl()"><span>Criar playlist</span></div><div class="sh-item" onclick="closeSheet()"><span>Cancelar</span></div></div>')}
