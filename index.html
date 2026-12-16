@@ -213,7 +213,27 @@ input[type=range]{flex:1;accent-color:var(--ac);margin:0}
 .sh-item button svg{width:18px;height:18px}
 .sh-item.danger{color:#ff5555;border-color:rgba(255,85,85,.3)}
 .sh-item.danger svg{stroke:#ff5555}
+/* ===== Splash de abertura (Circuito): cobre o carregamento + verificacoes iniciais ===== */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(120% 90% at 50% 35%,#0a0918 0%,#04030d 60%,#02020a 100%);transition:opacity .45s ease,transform .45s ease}
+:root[data-skin=hud] #splash{background:radial-gradient(120% 90% at 50% 35%,#fff 0%,#f7f5fb 60%,#efeaf6 100%)}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash .sp-box{position:relative;display:inline-block;filter:drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 30px var(--glow));animation:sp-breathe 2.1s .8s ease-in-out infinite}
+#splash .sp-logo{width:min(52vw,260px);display:block;opacity:0;transform:scale(.93);animation:sp-in .7s .1s cubic-bezier(.2,.8,.3,1) forwards}
+:root[data-skin=hud] #splash .sp-logo{filter:invert(1)}
+@keyframes sp-in{to{opacity:1;transform:scale(1)}}
+@keyframes sp-breathe{0%,100%{filter:drop-shadow(0 0 8px var(--glow)) drop-shadow(0 0 24px var(--glow))}50%{filter:drop-shadow(0 0 20px var(--glow)) drop-shadow(0 0 54px var(--glow))}}
+/* aneis nascem do triangulo central da logo (ancorados a imagem: nunca descentraliza) */
+#splash .sp-ring{position:absolute;top:36%;left:48%;width:34%;aspect-ratio:1;border-radius:50%;border:2px solid var(--ac);opacity:0;animation:sp-ring 2.2s .7s ease-out infinite}
+#splash .sp-ring.r2{animation-delay:1.4s}
+@keyframes sp-ring{0%{transform:translate(-50%,-50%) scale(.35);opacity:.7}100%{transform:translate(-50%,-50%) scale(3);opacity:0}}
+#splash .sp-dots{display:flex;gap:10px;margin-top:34px}
+#splash .sp-dots i{width:9px;height:9px;border-radius:50%;background:var(--ac);opacity:.35;animation:sp-dot 1.05s infinite}
+#splash .sp-dots i:nth-child(2){animation-delay:.18s}#splash .sp-dots i:nth-child(3){animation-delay:.36s}
+@keyframes sp-dot{0%,100%{opacity:.3;transform:scale(.8)}45%{opacity:1;transform:scale(1.25)}}
+#splash .sp-status{position:absolute;bottom:16%;width:90%;text-align:center;font-size:13.5px;color:var(--mu)}
 </style></head><body>
+<div id="splash"><div class="sp-box"><img class="sp-logo" src="splash-logo-white.png" alt="MuelTec"><span class="sp-ring"></span><span class="sp-ring r2"></span></div><div class="sp-dots"><i></i><i></i><i></i></div><div class="sp-status" id="spstatus">Carregando sua biblioteca…</div></div>
 <div id="hdr"><button class="ib" id="bk" onclick="back()" title="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><h1 id="ttl">Reprodutor de música</h1><button class="ib" onclick="tsb()" title="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21.5" y1="21.5" x2="16.8" y2="16.8"/></svg></button><button class="ib" onclick="tp()" title="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
 <div id="tabs"></div>
 <div id="sb"><input id="qi" type="text" placeholder="Buscar música ou artista" oninput="qiIn()" onkeydown="if(event.key=='Enter')qiGo()"></div>
@@ -232,6 +252,17 @@ input[type=range]{flex:1;accent-color:var(--ac);margin:0}
 <script src="cap.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
+/* ===== Splash de abertura: some quando o app carrega e as verificacoes iniciais terminam ===== */
+var spT0=Date.now(),spReady=0,spScan=1,spHide=0,spMsg=1;
+function spEnd(){if(spHide)return;spHide=1;var s=$('splash');if(!s)return;s.classList.add('out');setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s)},500)}
+function spCheck(){if(spHide)return;var el=Date.now()-spT0;
+if(!spReady||el<1500){setTimeout(spCheck,200);return}
+var st=$('spstatus');
+if(spMsg<2&&st){spMsg=2;st.textContent='Verificando atualização…'}
+if(!spScan){if(el>3500){spEnd();return}setTimeout(spCheck,200);return}
+if(spMsg<3&&st){spMsg=3;st.textContent='Pronto!';setTimeout(spEnd,350);return}
+spEnd()}
+setTimeout(spCheck,200);
 var IC_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.9v14.2a1 1 0 0 0 1.54.84l11.1-7.1a1 1 0 0 0 0-1.68L9.04 4.06A1 1 0 0 0 7.5 4.9z"/></svg>';
 var IC_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.4" y="5" width="4.2" height="14" rx="1.5"/><rect x="13.4" y="5" width="4.2" height="14" rx="1.5"/></svg>';
 var IC_DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5"/><polyline points="7.5 9.5 12 14 16.5 9.5"/><path d="M4.5 16.5v3a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3"/></svg>';
@@ -786,12 +817,12 @@ if(q&&q.then)q.then(function(r){if(r&&r.granted===false&&!permWarn){permWarn=1;v
 function stopAll(){skipReset();try{au.pause();au.removeAttribute('src');au.load()}catch(e){}ytMode=null;ytOn=false;ytD=0;clearTimeout(ytWDT);ytWDT=null;$('yt').style.display='none';$('yt').innerHTML='';cur=-1;R()}
 function scanDev(silent){var P=getML(),nat=isNat();
 if(!P||!nat){if(!silent)alert(nat?'O plugin de música não foi carregado. (core='+!!window.CapacitorCore+', ponte='+!!(window.Capacitor&&window.Capacitor.nativePromise)+')':'A busca automática funciona só no app instalado. Use Escolher arquivos.');return}
-P.scan().then(function(r){var all=r.items||[],n=0,set={},cid=cur>=0?tr[cur].id:null;
+spScan=0;P.scan().then(function(r){var all=r.items||[],n=0,set={},cid=cur>=0?tr[cur].id:null;
 all.forEach(function(x){if(!x.path)return;var id='d'+x.id,ar=x.artist&&x.artist!='<unknown>'?x.artist:'',al=x.album&&x.album!='<unknown>'?x.album:'',i=byId(id);set[id]=1;
 if(i<0){tr.push({id:id,name:x.title||'Sem título',artist:ar,album:al,dur:x.duration,dev:1,path:x.path,art:x.art||''});n++}else{var t=tr[i];t.name=x.title||t.name;t.artist=ar;t.album=al;t.dur=x.duration;t.path=x.path;if(x.art)t.art=x.art}});
-tr=tr.filter(function(t){return !t.dev||set[t.id]});cur=cid?byId(cid):-1;autoPlArt();save();$('pn').style.display='none';R();if(!silent)alert(n+' músicas adicionadas ('+all.length+' no aparelho)')}).catch(function(e){if(!silent)alert('Não foi possível ler as músicas: '+((e&&e.message)||e))})}
+tr=tr.filter(function(t){return !t.dev||set[t.id]});cur=cid?byId(cid):-1;autoPlArt();save();$('pn').style.display='none';spScan=1;R();if(!silent)alert(n+' músicas adicionadas ('+all.length+' no aparelho)')}).catch(function(e){spScan=1;if(!silent)alert('Não foi possível ler as músicas: '+((e&&e.message)||e))})}
 setSkin(skin,1);
-autoPlArt();applySpd();setSLP();R();
+autoPlArt();applySpd();setSLP();R();spReady=1;
 /* App aberto: busca musicas do aparelho e retoma downloads pendentes */
 if(isNat()){scanDev(true);setTimeout(syncDownloads,2500)}
 /* Volta pro app (tela destravada / troca de janela): confere a fila de downloads */

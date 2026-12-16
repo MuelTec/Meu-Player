@@ -2,6 +2,7 @@
 set -e
 mkdir -p www
 cp index.html www/index.html
+cp splash-logo-white.png www/
 npx --yes esbuild cap-entry.js --bundle --minify --format=iife --outfile=www/cap.js
 echo '{"appId":"com.meuplayer.app","appName":"Meu Player","webDir":"www"}' > capacitor.config.json
 npx cap add android
