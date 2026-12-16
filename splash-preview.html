@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview — Animação de abertura (Meu Player)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#111;color:#eee}
+  :root{--ac:#7fdcf0;--acRGB:127,220,240}
+  body.light{--ac:#ff2d95;--acRGB:255,45,149}
+
+  /* ---------- barra de controle ---------- */
+  .bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+       padding:10px 14px;background:rgba(10,10,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid #2a2a35;font-size:13px}
+  .bar b{color:var(--ac);margin-right:6px}
+  .bar button{background:#1d1d28;color:#ddd;border:1px solid #33333f;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .bar button:hover{border-color:var(--ac);color:#fff}
+  .bar button.on{background:var(--ac);color:#04121a;border-color:var(--ac);font-weight:700}
+  .hint{opacity:.65;margin-left:auto}
+  @media(max-width:760px){.hint{display:none}}
+
+  /* ---------- palco (tela de abertura) ---------- */
+  .stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;
+         background:radial-gradient(120% 90% at 50% 35%,#0a0918 0%,#04030d 60%,#02020a 100%)}
+  body.light .stage{background:radial-gradient(120% 90% at 50% 35%,#ffffff 0%,#f7f5fb 60%,#efeaf6 100%)}
+  .v{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0}
+  .v.show{display:flex}
+  .logo{width:min(46vw,300px);user-select:none;pointer-events:none}
+  body.light .logo{filter:none}
+  .status{position:absolute;bottom:16%;font-size:13.5px;letter-spacing:.4px;color:#9aa3c7;text-align:center;width:90%}
+  body.light .status{color:#77698c}
+
+  /* ================= V1 — CIRCUITO ================= */
+  #v1 .logo{opacity:0;transform:scale(.93);animation:v1in .7s .1s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes v1in{to{opacity:1;transform:scale(1)}}
+  #v1 .glowwrap{filter:drop-shadow(0 0 14px rgba(var(--acRGB),.55)) drop-shadow(0 0 40px rgba(var(--acRGB),.3));
+                animation:v1breathe 2.1s 1s ease-in-out infinite}
+  @keyframes v1breathe{0%,100%{filter:drop-shadow(0 0 10px rgba(var(--acRGB),.35)) drop-shadow(0 0 28px rgba(var(--acRGB),.18))}
+                       50%{filter:drop-shadow(0 0 20px rgba(var(--acRGB),.85)) drop-shadow(0 0 54px rgba(var(--acRGB),.45))}}
+  #v1 .logobox{position:relative;display:inline-block}
+  #v1 .ring{position:absolute;top:36%;left:48%;width:34%;aspect-ratio:1;border-radius:50%;
+            border:2px solid rgba(var(--acRGB),.7);opacity:0;animation:v1ring 2.2s .7s ease-out infinite}
+  #v1 .ring:nth-of-type(2){animation-delay:1.4s}
+  @keyframes v1ring{0%{transform:translate(-50%,-50%) scale(.35);opacity:.85}
+                    100%{transform:translate(-50%,-50%) scale(3);opacity:0}}
+  #v1 .dots{display:flex;gap:10px;margin-top:34px}
+  #v1 .dots i{width:9px;height:9px;border-radius:50%;background:var(--ac);opacity:.35;animation:v1dot 1.05s infinite}
+  #v1 .dots i:nth-child(2){animation-delay:.18s}#v1 .dots i:nth-child(3){animation-delay:.36s}
+  @keyframes v1dot{0%,100%{opacity:.3;transform:scale(.8)}45%{opacity:1;transform:scale(1.25)}}
+
+  /* ================= V2 — NEON ================= */
+  #v2 .glowwrap{filter:drop-shadow(0 0 6px rgba(var(--acRGB),.25));opacity:0;
+                animation:v2flick 2.4s .15s forwards, v2breathe 3s 2.6s ease-in-out infinite}
+  @keyframes v2flick{
+    0%{opacity:0;filter:drop-shadow(0 0 0 rgba(var(--acRGB),0))}
+    7%{opacity:.5;filter:drop-shadow(0 0 14px rgba(var(--acRGB),.7))}
+    9%{opacity:.05}13%{opacity:.85;filter:drop-shadow(0 0 20px rgba(var(--acRGB),.9))}
+    16%{opacity:.15}22%{opacity:1;filter:drop-shadow(0 0 18px rgba(var(--acRGB),.8))}
+    26%{opacity:.55}34%{opacity:1;filter:drop-shadow(0 0 16px rgba(var(--acRGB),.75))}
+    100%{opacity:1;filter:drop-shadow(0 0 16px rgba(var(--acRGB),.75))}}
+  @keyframes v2breathe{0%,100%{filter:drop-shadow(0 0 12px rgba(var(--acRGB),.55)) drop-shadow(0 0 34px rgba(var(--acRGB),.28))}
+                       50%{filter:drop-shadow(0 0 24px rgba(var(--acRGB),.95)) drop-shadow(0 0 60px rgba(var(--acRGB),.5))}}
+  #v2 .tube{width:170px;height:3px;border-radius:3px;margin-top:36px;overflow:hidden;background:rgba(var(--acRGB),.15)}
+  #v2 .tube i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--ac),transparent);
+              animation:v2slide 1.15s .9s linear infinite}
+  @keyframes v2slide{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+
+  /* ================= V3 — EQUALIZADOR ================= */
+  #v3 .logo{opacity:0;transform:scale(.55);animation:v3pop .75s .1s cubic-bezier(.3,1.5,.4,1) forwards}
+  @keyframes v3pop{0%{opacity:0;transform:scale(.55)}60%{opacity:1;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+  #v3 .glowwrap{filter:drop-shadow(0 0 16px rgba(var(--acRGB),.4))}
+  #v3 .status{bottom:7%}
+  #v3 .eq{display:flex;gap:7px;align-items:flex-end;height:46px;margin-top:36px}
+  #v3 .eq i{width:8px;border-radius:5px;background:linear-gradient(180deg,var(--ac),rgba(var(--acRGB),.35));
+            animation:v3bar .9s ease-in-out infinite;box-shadow:0 0 10px rgba(var(--acRGB),.5)}
+  #v3 .eq i:nth-child(1){animation-delay:0s}#v3 .eq i:nth-child(2){animation-delay:.15s}
+  #v3 .eq i:nth-child(3){animation-delay:.3s}#v3 .eq i:nth-child(4){animation-delay:.1s}
+  #v3 .eq i:nth-child(5){animation-delay:.25s}#v3 .eq i:nth-child(6){animation-delay:.05s}
+  #v3 .eq i:nth-child(7){animation-delay:.35s}
+  @keyframes v3bar{0%,100%{height:12px}50%{height:44px}}
+
+  /* ================= V4 — CLÁSSICO ================= */
+  #v4 .logo{opacity:0;transform:translateY(16px);animation:v4in .85s .1s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes v4in{to{opacity:1;transform:translateY(0)}}
+  #v4 .glowwrap{position:relative;overflow:hidden;border-radius:8px;
+                filter:drop-shadow(0 0 10px rgba(var(--acRGB),.25))}
+  #v4 .glowwrap::after{content:"";position:absolute;top:-40%;bottom:-40%;width:46%;left:-60%;
+              background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+              transform:skewX(-18deg);animation:v4shine 1.1s .75s cubic-bezier(.4,0,.3,1) forwards}
+  body.light #v4 .glowwrap::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent)}
+  @keyframes v4shine{to{left:130%}}
+  #v4 .track{position:absolute;bottom:6%;left:12%;right:12%;height:4px;border-radius:4px;background:rgba(var(--acRGB),.16);overflow:hidden}
+  #v4 .track i{display:block;height:100%;width:0;border-radius:4px;background:var(--ac);
+               box-shadow:0 0 12px rgba(var(--acRGB),.7);animation:v4fill 2.4s .3s cubic-bezier(.3,.1,.2,1) forwards}
+  @keyframes v4fill{to{width:100%}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>Animação de abertura</b>
+  <button data-v="v1" class="on">1 · Circuito</button>
+  <button data-v="v2">2 · Neon</button>
+  <button data-v="v3">3 · Equalizador</button>
+  <button data-v="v4">4 · Clássico</button>
+  <button id="replay">⟲ Repetir</button>
+  <button id="mode">🌙 Escuro</button>
+  <span class="hint">preview — nada foi alterado no app ainda</span>
+</div>
+
+<div class="stage">
+
+  <!-- 1 · CIRCUITO -->
+  <div class="v show" id="v1">
+    <div class="glowwrap logobox">
+      <img class="logo" src="splash-logo-white.png" alt="">
+      <span class="ring"></span><span class="ring"></span>
+    </div>
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="status">Carregando sua biblioteca…</div>
+  </div>
+
+  <!-- 2 · NEON -->
+  <div class="v" id="v2">
+    <div class="glowwrap"><img class="logo" src="splash-logo-white.png" alt=""></div>
+    <div class="tube"><i></i></div>
+    <div class="status">Verificando atualização…</div>
+  </div>
+
+  <!-- 3 · EQUALIZADOR -->
+  <div class="v" id="v3">
+    <div class="glowwrap"><img class="logo" src="splash-logo-white.png" alt=""></div>
+    <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="status">Sincronizando downloads…</div>
+  </div>
+
+  <!-- 4 · CLÁSSICO -->
+  <div class="v" id="v4">
+    <div class="glowwrap"><img class="logo" src="splash-logo-white.png" alt=""></div>
+    <div class="status" style="bottom:11%">Preparando seu player…</div>
+    <div class="track"><i></i></div>
+  </div>
+
+</div>
+
+<script>
+  const msgs = ["Carregando sua biblioteca…","Verificando atualização…","Sincronizando downloads…","Pronto!"];
+  let current = "v1", msgTimer = null;
+
+  function play(id){
+    current = id;
+    document.querySelectorAll(".v").forEach(v => v.classList.toggle("show", v.id === id));
+    document.querySelectorAll(".bar button[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === id));
+    // reinicia animações
+    const el = document.getElementById(id);
+    el.querySelectorAll("*").forEach(n => { n.style.animation = "none"; n.offsetHeight; n.style.animation = ""; });
+    // status rotativo
+    clearInterval(msgTimer);
+    let i = 0;
+    const st = el.querySelector(".status");
+    st.textContent = msgs[0];
+    msgTimer = setInterval(() => { i = Math.min(i + 1, msgs.length - 1); st.textContent = msgs[i]; }, 950);
+  }
+
+  document.querySelectorAll(".bar button[data-v]").forEach(b => b.onclick = () => play(b.dataset.v));
+  document.getElementById("replay").onclick = () => play(current);
+  document.getElementById("mode").onclick = function(){
+    document.body.classList.toggle("light");
+    const light = document.body.classList.contains("light");
+    this.textContent = light ? "☀️ Claro" : "🌙 Escuro";
+    document.querySelectorAll(".logo").forEach(img => img.src = light ? "splash-logo-black.png" : "splash-logo-white.png");
+    play(current);
+  };
+
+  play("v1");
+</script>
+</body>
+</html>
