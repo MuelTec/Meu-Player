@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hdr.home h1{text-align:left;font-size:26px;font-weight:800;letter-spacing:-.02em}
 #tabs{display:flex;gap:8px;overflow-x:auto;margin:6px 0 14px;scrollbar-width:none;padding-bottom:2px}
 #tabs::-webkit-scrollbar{display:none}
-.tb{background:var(--rowbg);border:1px solid var(--rowbd);color:var(--tx);font-size:13.5px;font-weight:600;white-space:nowrap;padding:7px 15px;border-radius:999px;flex:none;transition:background .15s,color .15s}.tb.on{background:var(--tx);color:var(--bg);border-color:transparent}
+.tb{background:var(--rowbg);border:1px solid var(--rowbd);color:var(--tx);font-size:13.5px;font-weight:600;white-space:nowrap;padding:7px 15px;border-radius:999px;flex:none;transition:background .15s,color .15s}.tb.on{background:var(--tx);color:var(--bg);border-color:transparent}.tb.dragging{opacity:.75;transform:scale(1.08);box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:grabbing;user-select:none;position:relative;z-index:3}
 .r{display:flex;align-items:center;gap:13px;background:var(--rowbg);border:1px solid transparent;border-radius:16px;padding:10px 12px;margin-bottom:6px;transition:transform .18s,background .18s}
 .r:active{transform:scale(.985)}
 .r.on{border-color:var(--ac);box-shadow:none}
@@ -234,10 +234,10 @@ input[type=range]{flex:1;accent-color:var(--ac);margin:0}
 #splash .sp-status{position:absolute;bottom:16%;width:90%;text-align:center;font-size:13.5px;color:var(--mu)}
 </style></head><body>
 <div id="splash"><div class="sp-box"><img class="sp-logo" src="splash-logo-white.png" alt="MuelTec"><span class="sp-ring"></span><span class="sp-ring r2"></span></div><div class="sp-dots"><i></i><i></i><i></i></div><div class="sp-status" id="spstatus">Carregando sua biblioteca…</div></div>
-<div id="hdr"><button class="ib" id="bk" onclick="back()" title="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><h1 id="ttl">Reprodutor de música</h1><button class="ib" onclick="tsb()" title="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21.5" y1="21.5" x2="16.8" y2="16.8"/></svg></button><button class="ib" onclick="tp()" title="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+<div id="hdr"><button class="ib" id="bk" onclick="back()" title="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><h1 id="ttl">Reprodutor de música</h1><button class="ib" onclick="tsb()" title="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21.5" y1="21.5" x2="16.8" y2="16.8"/></svg></button><button class="ib" onclick="cfg()" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 <div id="tabs"></div>
 <div id="sb"><input id="qi" type="text" placeholder="Buscar música ou artista" oninput="qiIn()" onkeydown="if(event.key=='Enter')qiGo()"></div>
-<div class="pn" id="pn"><button class="btn" onclick="scanDev()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Buscar músicas do aparelho</button><button class="btn g" onclick="f.click()">Escolher arquivos</button><input id="f" type="file" accept="audio/*" multiple hidden><input id="l" type="text" placeholder="Cole um link do YouTube"><button class="btn g" onclick="addYT()">Adicionar link</button><button class="btn" id="dyb" onclick="dlYT()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5"/><polyline points="7.5 9.5 12 14 16.5 9.5"/><path d="M4.5 16.5v3a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3"/></svg>Baixar do YouTube</button><input id="yq" type="text" placeholder="Buscar música no YouTube"><button class="btn" onclick="ytSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21.5" y1="21.5" x2="16.8" y2="16.8"/></svg>Buscar no YouTube</button><button class="btn g" id="updbtn" onclick="checkUpdate(true)">Checar atualização</button></div>
+<input id="f" type="file" accept="audio/*" multiple hidden>
 <div id="yt"></div>
 <div id="main"></div>
 <div id="mini" onclick="openFP()"><div class="mi"><div class="th" id="mth"></div><div class="n"><b id="mt"></b><small id="ms"></small></div><button class="ib" id="mp" onclick="event.stopPropagation();pp()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.9v14.2a1 1 0 0 0 1.54.84l11.1-7.1a1 1 0 0 0 0-1.68L9.04 4.06A1 1 0 0 0 7.5 4.9z"/></svg></button></div><div class="pr"><span id="mc">0:00</span><div class="bar"><i id="bp"></i></div><span id="md">0:00</span></div></div>
@@ -290,7 +290,11 @@ if(mt&&mt.getAttribute('data-u')!=String(u)){mt.setAttribute('data-u',u);mt.inne
 var tr=[],cur=-1,pl=[],likes=[],plays={},recent=[],tab='songs',view={k:null},Q='',vis=[],queue=[],ALB=[],ART=[],opt={sh:false,rp:0},ytOn=false,ytD=0,ytEnd=false,ytMode=null,mnt=null,mnpP=0,lastC=0,lastT=0,permWarn=0,ytErrT=null,ytQIdx=-1,au=$('au'),sort='def',sleepAt=0,sleepEnd=false,sleepT=null,SPD=[.5,.75,1,1.25,1.5,2],spdI=2,pendingPlI=-1,skipTried={},skipMsg=0,ytWDT=null,ytEver=0;
 var APP_VER='__VER__';if(APP_VER.indexOf('__')>=0)APP_VER='dev';   /* versao gravada pelo CI no build */
 var ytSeq=null,ytSeqI=-1;   /* sequencia da lista do YouTube aberta (sobrevive a navegação) */
-var TABS=[['songs','Músicas'],['top','Mais tocadas'],['dl','Baixadas'],['pl','Playlists'],['al','Álbuns']];
+var TABS=[['search','Buscar'],['songs','Músicas'],['top','Mais tocadas'],['dl','Baixadas'],['pl','Playlists'],['al','Álbuns']];
+/* ordem das abas personalizada (arrasto) */
+try{var _to=JSON.parse(localStorage.getItem('tabOrder')||'null');if(_to&&_to.length){var _ord=[],_rest=[];_to.forEach(function(k){for(var i=0;i<TABS.length;i++)if(TABS[i][0]==k){_ord.push(TABS[i]);break}});TABS.forEach(function(t){if(_ord.indexOf(t)<0)_rest.push(t)});TABS=_ord.concat(_rest)}}catch(e){}
+/* lista da aba Músicas recolhida por padrao */
+var musOpen=0;try{musOpen=localStorage.getItem('musOpen')=='1'?1:0}catch(e){}
 var SORTN={def:'Padrão',name:'Nome',artist:'Artista',dur:'Duração',new:'Recentes'};
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 try{var d=JSON.parse(localStorage.getItem('d2')||'{}');tr=d.yt||[];pl=d.pl||[];likes=d.likes||[];plays=d.plays||{};recent=d.recent||[];sort=d.sort||'def'}catch(e){}
@@ -329,18 +333,25 @@ h+='<div class="shf-h">Gêneros</div><div class="rail">'+GENRES.map(function(g,n
 h+='<div class="shf-h">Cantores</div><div class="rail">'+SINGERS.map(function(s,n){return cd(grTH(s,IC_USER),s,'Álbuns e músicas','singerAlbums('+n+')')}).join('')+cd(grTH('Adicionar',IC_PLUS),'Adicionar','Novo cantor','addSinger()')+'</div>';
 h+='<div class="shf-h">Álbuns</div><div class="rail">'+cd(grTH('Novo álbum',IC_PLUS),'Novo álbum','Digitar artista + álbum','askAlbum(\'\')')+ALBS.map(function(a,i){return cd(grTH(a.q,IC_DISC),a.q,'Álbum do YouTube','ytAlbumIdx('+i+')')}).join('')+'</div>';
 return h+'<div class="shf-h">Suas músicas<span class="srt" onclick="cycleSort()">'+(SORTN[sort]||'Padrão')+' ▾</span></div>'}
+/* ===== Aba Buscar: funcoes de adicionar musica (antes no painel do +) ===== */
+function searchH(lv,yv){return '<button class="btn" onclick="scanDev()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Buscar músicas do aparelho</button><button class="btn g" onclick="f.click()">Escolher arquivos</button><input id="l" type="text" placeholder="Cole um link do YouTube" value="'+esc(lv||'')+'"><button class="btn g" onclick="addYT()">Adicionar link</button><button class="btn" id="dyb" onclick="dlYT()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.5"/><polyline points="7.5 9.5 12 14 16.5 9.5"/><path d="M4.5 16.5v3a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3"/></svg>Baixar do YouTube</button><input id="yq" type="text" placeholder="Buscar música no YouTube" value="'+esc(yv||'')+'"><button class="btn" onclick="ytSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21.5" y1="21.5" x2="16.8" y2="16.8"/></svg>Buscar no YouTube</button><div class="em" style="text-align:left;padding-top:2px">Os downloads e a busca no YouTube funcionam no app instalado.</div>'}
 function R(){var det=view.k!==null,h='',list=null;ALB=uq('album');ART=uq('artist');
+var _le=$('l'),_ye=$('yq'),lV=_le?_le.value:'',yV=_ye?_ye.value:'';   /* preserva o que o usuario digitou na aba Buscar */
 $('bk').style.visibility=det?'visible':'hidden';$('hdr').className=det?'':'home';$('ttl').textContent=det?vt():greet();$('tabs').style.display=det?'none':'flex';
-if(!det)$('tabs').innerHTML=TABS.map(function(t){return '<button class="tb'+(tab==t[0]?' on':'')+'" onclick="tab=\''+t[0]+'\';R()">'+t[1]+'</button>'}).join('');
+if(!det)$('tabs').innerHTML=TABS.map(function(t){return '<button class="tb'+(tab==t[0]?' on':'')+'" data-k="'+t[0]+'" onclick="tabGo(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
 if(det&&view.k=='ytq')list=null;else if(det)list=dl(view.k);else if(tab=='songs')list=dl('all');else if(tab=='liked')list=dl('liked');
 else if(tab=='top')list=dl('all').filter(function(i){return plays[tr[i].id]>0}).sort(function(a,b){return plays[tr[b].id]-plays[tr[a].id]});
 else if(tab=='dl')list=dl('all').filter(function(i){return tr[i].dl&&tr[i].path});
 if(det&&view.k=='ytq'){var yql=Q.toLowerCase();var yr=ytRes.map(function(x,n){return [x,n]}).filter(function(p){return !yql||((p[0].title||'')+' '+(p[0].uploader||'')).toLowerCase().indexOf(yql)>=0});
 h=yr.map(function(p){return ytRow(p[0],p[1])}).join('')||'<div class="em">Nada encontrado.</div>';$('ttl').textContent='YouTube · '+ytQ;
 h='<div class="pl-act"><button class="btn" onclick="ytDlAll()">'+IC_DL+' Baixar tudo ('+ytRes.length+')</button><span class="ytot">'+ytRes.length+' música'+(ytRes.length==1?'':'s')+'</span></div>'+h}
-else if(!det&&tab=='songs'&&!Q){list=srtOf(list);vis=list;h=list.length?homeH()+list.map(rowN).join('')+statH():'<div class="em">Nenhuma música ainda. Toque no + no topo e depois em Buscar músicas do aparelho.</div>'}
+else if(!det&&tab=='search'){if(Q){var ql=Q.toLowerCase();var fl=dl('all').filter(function(i){var t=tr[i];return (t.name+' '+(t.artist||'')+' '+(t.album||'')).toLowerCase().indexOf(ql)>=0});fl=srtOf(fl);vis=fl;h=fl.map(row).join('')||'<div class="em">Nada encontrado.</div>'}else{vis=[];h='<div class="pn" style="display:flex">'+searchH(lV,yV)+'</div>'}}
+else if(!det&&tab=='songs'&&!Q){list=srtOf(list);vis=list;
+ if(!list.length)h='<div class="em">Nenhuma música ainda. Toque na aba Buscar e depois em Buscar músicas do aparelho.</div>';
+ else{var _tog='<div class="r" onclick="togMus()"><div class="th" style="color:var(--ac)">'+(musOpen?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5.5 15 12 8.5 18.5 15"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5.5 9 12 15.5 18.5 9"/></svg>')+'</div><div class="n"><b>'+(musOpen?'Ocultar músicas':'Mostrar '+list.length+' música'+(list.length==1?'':'s'))+'</b><small>'+(musOpen?'Recolher a lista':'Lista recolhida')+'</small></div></div>';
+  h=homeH()+_tog+(musOpen?list.map(rowN).join(''):'')+statH()}}
 else if(list){var q=Q.toLowerCase();if(q)list=list.filter(function(i){var t=tr[i];return (t.name+' '+(t.artist||'')+' '+(t.album||'')).toLowerCase().indexOf(q)>=0});if(!det&&(tab=='songs'||tab=='dl'))list=srtOf(list);vis=list;h=list.map(row).join('');
-if(!h&&!dls.length)h='<div class="em">'+(tab=='top'&&!det?'Toque em músicas para ver as mais tocadas.':tab=='dl'&&!det?'Nenhuma música baixada ainda. Toque no + e em Baixar do YouTube.':tab=='liked'&&!det?'Nada por aqui.':tr.length?'Nada por aqui.':'Nenhuma música ainda. Toque no + no topo e depois em Buscar músicas do aparelho.')+'</div>';
+if(!h&&!dls.length)h='<div class="em">'+(tab=='top'&&!det?'Toque em músicas para ver as mais tocadas.':tab=='dl'&&!det?'Nenhuma música baixada ainda. Toque na aba Buscar e em Baixar do YouTube.':tab=='liked'&&!det?'Nada por aqui.':tr.length?'Nada por aqui.':'Nenhuma música ainda. Toque na aba Buscar e depois em Buscar músicas do aparelho.')+'</div>';
 if(!det&&tab=='dl'){if(list.length)h='<div class="shf-h">Baixadas<span class="srt" onclick="cycleSort()">'+(SORTN[sort]||'Padrão')+' ▾</span></div>'+h;
  if(dls.length)h='<div class="shf-h">Baixando agora</div>'+dls.map(dRow).join('')+h}
 if(det&&typeof view.k=='number')h='<div class="pl-act"><button class="btn g" onclick="renPl()">Renomear</button><button class="btn g x" onclick="delPl()">Excluir playlist</button><span class="ytot">'+list.length+' música'+(list.length==1?'':'s')+' · '+ftot(sumMs(list))+'</span></div>'+h}
@@ -363,25 +374,82 @@ function back(){view={k:null};R()}
 /* Volta dentro do app: sheet > player > painel + > busca > visao > filtro > aba */
 function goBack(){if($('sheet').style.display=='flex'){closeSheet();return 1}
 if($('fp').style.display=='flex'){closeFP();return 1}
-if($('pn').style.display=='flex'){$('pn').style.display='none';return 1}
 if($('sb').style.display=='flex'){tsb();return 1}
 if(view.k!==null){back();return 1}
 if(Q){Q='';$('qi').value='';R();return 1}
 if(tab!='songs'){tab='songs';R();return 1}
 return 0}
 window.__back=goBack;
-function tp(){var p=$('pn');p.style.display=p.style.display=='flex'?'none':'flex'}
+/* ===== Configuracoes (o antigo +) ===== */
+function cfg(){
+ var r=null;try{r=JSON.parse(localStorage.getItem('lastRel')||'null')}catch(e){}
+ var upd=r&&r.tag?'v'+esc(r.tag)+(r.date?' · '+esc(r.date):''):'Ainda não verificada';
+ var notes=r&&r.notes?'<div class="em" style="text-align:left;padding:2px 0 10px;white-space:pre-line">'+esc(r.notes)+'</div>':'<div class="em" style="text-align:left;padding:2px 0 10px">Abra o app com internet (ou toque em Checar atualização) para ver as novidades da última versão.</div>';
+ showSheet('<div class="sh-title">Configurações</div>'
+ +'<div class="sh-list">'
+ +'<div class="sh-item" onclick="cfgSkin()"><span>Tema</span><span style="color:var(--ac);font-weight:600">'+(SKIN_NAME[skin]||skin)+' ▸</span></div>'
+ +'<div class="sh-item" onclick="closeSheet();checkUpdate(true)"><span>Checar atualização</span><span style="color:var(--mu)">v'+esc(APP_VER)+'</span></div>'
+ +'</div>'
+ +'<div class="sh-title" style="margin-top:16px">Última atualização <span style="color:var(--ac)">'+upd+'</span></div>'
+ +notes)
+}
+function cfgSkin(){cycleSkin();cfg()}
+function togMus(){musOpen=musOpen?0:1;try{localStorage.setItem('musOpen',musOpen)}catch(e){}R()}
+/* Clique na aba (ignora o clique solto apos arrastar pra reordenar) */
+function tabGo(k){if(dg.sup)return;if(tab==k&&view.k===null)return;tab=k;if(view.k!==null)view={k:null};R()}
+/* ===== Arrasto pra reordenar as abas (ordem salva em tabOrder) ===== */
+var dg={el:null,active:0,moved:0,sup:0,t:null,x0:0,pid:null};
+(function(){
+ var box=$('tabs');
+ box.addEventListener('pointerdown',function(e){
+  var el=e.target&&e.target.closest?e.target.closest('.tb'):null;if(!el||!box.contains(el))return;
+  if(e.pointerType=='mouse'&&e.button!==0)return;
+  dg.sup=0;dg.el=el;dg.active=0;dg.moved=0;dg.x0=e.clientX;dg.pid=e.pointerId;
+  clearTimeout(dg.t);
+  dg.t=setTimeout(function(){if(!dg.el)return;dg.active=1;dg.sup=1;dg.el.classList.add('dragging');
+   try{box.setPointerCapture(dg.pid)}catch(x){}
+   if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}
+  },350);
+ });
+ function mv(e){
+  if(!dg.el)return;
+  if(!dg.active){if(Math.abs(e.clientX-dg.x0)>12){clearTimeout(dg.t);dg.el=null}return}
+  if(e.cancelable)e.preventDefault();
+  dg.moved=1;
+  var tabs=[].slice.call(box.querySelectorAll('.tb')),i,t,r;
+  for(i=0;i<tabs.length;i++){t=tabs[i];if(t===dg.el)continue;r=t.getBoundingClientRect();
+   if(e.clientX<r.left+r.width/2){if(t.previousElementSibling!==dg.el)box.insertBefore(dg.el,t);return}}
+  if(box.lastElementChild!==dg.el)box.appendChild(dg.el);
+ }
+ document.addEventListener('pointermove',mv,{passive:false});
+ document.addEventListener('touchmove',function(e){if(dg.active&&e.cancelable)e.preventDefault()},{passive:false});
+ function end(){
+  clearTimeout(dg.t);
+  if(dg.active&&dg.el){
+   dg.el.classList.remove('dragging');
+   var order=[].slice.call(box.querySelectorAll('.tb')).map(function(b){return b.getAttribute('data-k')});
+   try{localStorage.setItem('tabOrder',JSON.stringify(order))}catch(x){}
+   var old=TABS.slice();
+   TABS=order.map(function(k){for(var i=0;i<old.length;i++)if(old[i][0]==k)return old[i]}).filter(Boolean);
+   old.forEach(function(t){if(TABS.indexOf(t)<0)TABS.push(t)});
+  }
+  if(dg.el){try{box.releasePointerCapture(dg.pid)}catch(x){}}
+  dg.el=null;dg.active=0;
+ }
+ document.addEventListener('pointerup',end);
+ document.addEventListener('pointercancel',end);
+})();
 function tsb(){var p=$('sb');var abrindo=p.style.display!='flex';p.style.display=abrindo?'flex':'none';
 if(abrindo)$('qi').placeholder=view.k=='ytq'?'Buscar no YouTube (Enter)':'Buscar música ou artista';
 if(!abrindo){Q='';$('qi').value='';R()}}
 function qiIn(){Q=$('qi').value;R()}
 /* Enter na lupa dentro de uma busca do YouTube = nova busca no YouTube */
-function qiGo(){if(view.k=='ytq'){var v=$('qi').value.trim();if(!v)return;$('yq').value=v;Q='';$('qi').value='';ytSearch()}}
-$('f').onchange=function(e){Array.from(e.target.files).forEach(function(f){tr.push({id:'f'+f.name+f.size,name:f.name.replace(/\.[^.]+$/,''),src:URL.createObjectURL(f)})});$('pn').style.display='none';R()};
+function qiGo(){if(view.k=='ytq'){var v=$('qi').value.trim();if(!v)return;var y=$('yq');if(y)y.value=v;else yqG=v;Q='';$('qi').value='';ytSearch()}}
+$('f').onchange=function(e){var n=0;Array.from(e.target.files).forEach(function(f){tr.push({id:'f'+f.name+f.size,name:f.name.replace(/\.[^.]+$/,''),src:URL.createObjectURL(f)});n++});e.target.value='';if(n)toast(n+' arquivo'+(n==1?'':'s')+' adicionado'+(n==1?'':'s'));save();R()};
 function addYT(){var m=$('l').value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);if(!m){alert('Link inválido');return}
-if(byId('y'+m[1])<0){var n=prompt('Nome da música (opcional)')||'';tr.push({id:'y'+m[1],name:n.trim()||'YouTube · '+m[1],yt:m[1]})}$('l').value='';$('pn').style.display='none';save();R()}
+if(byId('y'+m[1])<0){var n=prompt('Nome da música (opcional)')||'';tr.push({id:'y'+m[1],name:n.trim()||'YouTube · '+m[1],yt:m[1]})}$('l').value='';save();R()}
 function getP(){try{if(window.YouTubeDownload)return window.YouTubeDownload;var C=window.CapacitorCore||window.Capacitor;return C&&C.registerPlugin?C.registerPlugin('YouTubeDownload'):null}catch(e){return null}}
-var ytRes=[],ytQ='';
+var ytRes=[],ytQ='',yqG='';   /* yqG = ultimo valor do campo de busca (sobrevive a re-render) */
 var dls=[]; /* downloads em andamento (mostrados na aba Baixadas) */
 function dropDl(it){var k=dls.indexOf(it);if(k>=0)dls.splice(k,1)}
 function dlStart(v,fb){var P=getP();
@@ -419,14 +487,14 @@ function doDl(u,fb){var m=String(u||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\
 var v=m[1];if(byId('g'+v)>=0){alert('Essa música já está na biblioteca.');return}
 var P=getP();if(!P||!isNat()){alert('O download funciona só no app instalado.');return}
 var bar=$('dlbar');bar.style.display='block';bar.textContent='Analisando o link…';
-dlStart(v,fb).then(function(it){bar.style.display='none';$('l').value='';$('pn').style.display='none';R();toast('Baixada: '+it.name)},function(e){bar.style.display='none';alert('Falha no download: '+((e&&e.message)||e))})}
+dlStart(v,fb).then(function(it){bar.style.display='none';var le=$('l');if(le)le.value='';R();toast('Baixada: '+it.name)},function(e){bar.style.display='none';alert('Falha no download: '+((e&&e.message)||e))})}
 function dlYT(){doDl($('l').value)}
-function ytSearch(){var q=$('yq').value.trim();if(!q){alert('Digite o que você quer buscar');return}
+function ytSearch(){var q=(($('yq')&&$('yq').value)||yqG||'').trim();if(!q){alert('Digite o que você quer buscar');return}
 var P=getP();if(!P||!isNat()){alert('A busca funciona só no app instalado.');return}
 var st=$('dlbar');st.style.display='block';st.textContent='Buscando no YouTube…';
 P.search({query:q}).then(function(r){
 ytRes=(r.items||[]).filter(function(x){return x&&x.kind=='video'&&x.url});ytQ=q;
-st.style.display='none';$('pn').style.display='none';view={k:'ytq'};R();
+st.style.display='none';view={k:'ytq'};R();
 if(!ytRes.length)alert('Nada encontrado para "'+q+'"')}).catch(function(e){st.style.display='none';alert('Erro na busca: '+((e&&e.message)||e))})}
 /* ===== Playlists do YouTube: suas mais ouvidas + charts ===== */
 /* todo = [{q,name,artist,yt,dur,thumb}] para buscar uma a uma; {q,take:N} pega N resultados de uma busca */
@@ -437,7 +505,7 @@ function done(){bar.style.display='none';
  var seen={},uniq=out.filter(function(x){var v=x&&vidOf(x.url);if(!v||seen[v])return false;seen[v]=1;return true});
  out=uniq;
  if(!out.length){alert('Nada encontrado no YouTube.');return}
- ytRes=out;ytQ=title;view={k:'ytq'};Q='';$('qi').value='';$('pn').style.display='none';R();scrollTo(0,0)}
+ ytRes=out;ytQ=title;view={k:'ytq'};Q='';$('qi').value='';R();scrollTo(0,0)}
 function step(){if(i>=todo.length){done();return}
  var it=todo[i++];bar.style.display='block';bar.textContent='Montando playlist… '+i+'/'+todo.length;
  if(it.yt){out.push({title:it.name,url:'https://www.youtube.com/watch?v='+it.yt,kind:'video',uploader:it.artist||'YouTube',duration:Math.round((it.dur||0)/1000),thumb:it.thumb||''});setTimeout(step,0);return}
@@ -543,6 +611,8 @@ function checkUpdate(manual){
  .then(function(j){
   var tag=String(j.tag_name||'').replace(/^v/,''),url='';
   try{var as=j.assets||[];for(var i=0;i<as.length;i++){if(/\.apk$/i.test(as[i].name||'')){url=as[i].browser_download_url;break}}}catch(e){}
+  /* guarda a mensagem da ultima atualizacao (exibida em Configuracoes) */
+  try{localStorage.setItem('lastRel',JSON.stringify({tag:tag,notes:String(j.body||'').slice(0,800),date:String(j.published_at||'').slice(0,10)}))}catch(e){}
   if(!url){if(manual)toast('Nenhuma atualização encontrada');return}
   if(updNum(tag)<=updNum(APP_VER)){if(manual)toast('Você já está na versão mais recente (v'+APP_VER+')');return}
   UPD={tag:tag,url:url,notes:String(j.body||'').slice(0,800)};
@@ -820,7 +890,7 @@ if(!P||!nat){if(!silent)alert(nat?'O plugin de música não foi carregado. (core
 spScan=0;P.scan().then(function(r){var all=r.items||[],n=0,set={},cid=cur>=0?tr[cur].id:null;
 all.forEach(function(x){if(!x.path)return;var id='d'+x.id,ar=x.artist&&x.artist!='<unknown>'?x.artist:'',al=x.album&&x.album!='<unknown>'?x.album:'',i=byId(id);set[id]=1;
 if(i<0){tr.push({id:id,name:x.title||'Sem título',artist:ar,album:al,dur:x.duration,dev:1,path:x.path,art:x.art||''});n++}else{var t=tr[i];t.name=x.title||t.name;t.artist=ar;t.album=al;t.dur=x.duration;t.path=x.path;if(x.art)t.art=x.art}});
-tr=tr.filter(function(t){return !t.dev||set[t.id]});cur=cid?byId(cid):-1;autoPlArt();save();$('pn').style.display='none';spScan=1;R();if(!silent)alert(n+' músicas adicionadas ('+all.length+' no aparelho)')}).catch(function(e){spScan=1;if(!silent)alert('Não foi possível ler as músicas: '+((e&&e.message)||e))})}
+tr=tr.filter(function(t){return !t.dev||set[t.id]});cur=cid?byId(cid):-1;autoPlArt();save();spScan=1;R();if(!silent)alert(n+' músicas adicionadas ('+all.length+' no aparelho)')}).catch(function(e){spScan=1;if(!silent)alert('Não foi possível ler as músicas: '+((e&&e.message)||e))})}
 setSkin(skin,1);
 autoPlArt();applySpd();setSLP();R();spReady=1;
 /* App aberto: busca musicas do aparelho e retoma downloads pendentes */
@@ -828,7 +898,6 @@ if(isNat()){scanDev(true);setTimeout(syncDownloads,2500)}
 /* Volta pro app (tela destravada / troca de janela): confere a fila de downloads */
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncDownloads()});
 window.addEventListener('focus',syncDownloads);
-try{var ub=$('updbtn');if(ub)ub.textContent='Checar atualização (v'+APP_VER+')'}catch(e){}
 /* Abre o app em modo nativo: consulta o GitHub e avisa se tem versao nova */
 if(isNat())setTimeout(function(){checkUpdate(false)},4000);
 /* Conexao mudou: libera as musicas que foram puladas e re-renderiza (escurece/destaca) */
