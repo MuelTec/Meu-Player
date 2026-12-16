@@ -21,6 +21,10 @@ grep -q NewPipeExtractor "$AB" || sed -i "s#dependencies {#dependencies {\\n    
 grep -q coreLibraryDesugaringEnabled "$AB" || sed -i 's#^android {$#android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_1_8\n        targetCompatibility JavaVersion.VERSION_1_8\n        coreLibraryDesugaringEnabled true\n    }#' "$AB"
 grep -q NewPipeExtractor "$AB"
 grep -q coreLibraryDesugaringEnabled "$AB"
+# Assinatura fixa: no CI (MP_FIXED_KEYSTORE) o debug usa o keystore do segredo,
+# ignorando o resolvedor de paths do AGP (que no runner aponta pra outra pasta)
+grep -q MP_FIXED_KEYSTORE "$AB" || sed -i 's#^android {$#android {\n    signingConfigs {\n        debug {\n            def ksFixo = new File(System.getProperty("user.home"), ".android/debug.keystore")\n            if (System.getenv("MP_FIXED_KEYSTORE") != null \&\& ksFixo.exists()) {\n                storeFile ksFixo\n                storePassword "android"\n                keyAlias "androiddebugkey"\n                keyPassword "android"\n            }\n        }\n    }#' "$AB"
+grep -q MP_FIXED_KEYSTORE "$AB"
 M=android/app/src/main/AndroidManifest.xml
 sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />#' "$M"
 grep READ_ "$M"

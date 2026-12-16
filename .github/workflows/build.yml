@@ -21,18 +21,34 @@ jobs:
         run: sed -i "s/APP_VER='__VER__'/APP_VER='${{ github.run_number }}'/" index.html
       - run: npm install
       - run: bash setup.sh
-      - name: Keystore fixo (assinatura igual em todo build -> atualizacao instala por cima)
+      - name: Keystore fixo + build + verifica assinatura
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
+          # ANDROID_USER_HOME tem prioridade maxima no resolvedor de prefs do AGP
+          # (nao confiar no default: no runner algo como TEST_TMPDIR/ANDROID_SDK_HOME
+          # desvia a pasta .android e o AGP cria outro keystore)
+          export ANDROID_USER_HOME="$HOME/.android"
+          export MP_FIXED_KEYSTORE=1
           if [ -n "$KS_B64" ]; then
             mkdir -p "$HOME/.android"
             printf '%s' "$KS_B64" | base64 -d > "$HOME/.android/debug.keystore"
-            echo "keystore instalado (assinatura fixa)"
+            echo "keystore fixo instalado em $HOME/.android/debug.keystore"
+            sha256sum "$HOME/.android/debug.keystore"
+            echo "--- env relevante ---"
+            env | grep -E '^(ANDROID|XDG|TEST_TMPDIR|HOME)=' || true
           else
             echo "::warning::ANDROID_KEYSTORE_B64 ausente - build usara keystore novo (atualizacao automatica nao vai funcionar)"
           fi
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+          (cd android && chmod +x gradlew && ./gradlew assembleDebug)
+          FP=$(keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -m1 'SHA256:')
+          echo "assinatura do APK: $FP"
+          ESPERA="A1:A0:69:26:C8:78:54:B9:88:73:AA:21:B6:FA:4F:7C:A7:86:82:29:E2:36:2F:0F:42:8A:26:04:66:B2:8F:FA"
+          if ! printf '%s' "$FP" | grep -qi "$ESPERA"; then
+            echo "::error::Assinatura do APK NAO e a fixa ($ESPERA) - atualizacao automatica nao vai funcionar"
+            exit 1
+          fi
+          echo "assinatura fixa confirmada - atualizacao instala por cima"
       - uses: actions/upload-artifact@v4
         with:
           name: meu-player-apk
